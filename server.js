@@ -61,9 +61,18 @@ function importSeedOffers() {
   try { seedOffers = JSON.parse(fs.readFileSync(path.join(root, 'seed', 'offers.json'), 'utf8')); } catch { return; }
   const seen = new Set(imported);
   const pending = seedOffers.filter((offer) => offer.id && !seen.has(offer.id));
-  if (!pending.length) return;
   let offers = [];
   try { offers = JSON.parse(fs.readFileSync(offersFile, 'utf8')); } catch { /* treat as empty */ }
+  // Newer seed versions refresh seed offers an admin has never edited (updatedAt still equals createdAt).
+  const seedById = new Map(seedOffers.map((offer) => [offer.id, offer]));
+  let upgraded = 0;
+  offers = offers.map((offer) => {
+    const seed = seedById.get(offer.id);
+    if (!seed || Number(seed.seedVersion || 1) <= Number(offer.seedVersion || 1) || offer.updatedAt !== offer.createdAt) return offer;
+    upgraded += 1;
+    return { ...seed, clicks: Number(offer.clicks || 0), reveals: Number(offer.reveals || 0), visible: offer.visible, featured: offer.featured };
+  });
+  if (!pending.length && !upgraded) return;
   const existing = new Set(offers.map((offer) => offer.id));
   offers.push(...pending.filter((offer) => !existing.has(offer.id)));
   fs.writeFileSync(offersFile, `${JSON.stringify(offers, null, 2)}\n`);
