@@ -689,7 +689,8 @@ const server = http.createServer(async (req, res) => {
     if (req.method === 'GET' && codeMatch) {
       const offers = readArray(offersFile); const offer = offers.find((item) => item.id === decodeURIComponent(codeMatch[1]) && item.visible !== false);
       if (!offer || !text(offer.code)) return json(res, 404, { error: 'Coupon code is unavailable.' });
-      offer.reveals = Number(offer.reveals || 0) + 1; offer.updatedAt = new Date().toISOString(); writeArray(offersFile, offers);
+      // A visitor revealing a code is not an edit, so updatedAt stays as is and seed refreshes still apply.
+      offer.reveals = Number(offer.reveals || 0) + 1; writeArray(offersFile, offers);
       return json(res, 200, { code: offer.code, redirect: `/go/${encodeURIComponent(offer.id)}?c=coupon_page` });
     }
 
