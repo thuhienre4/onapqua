@@ -702,5 +702,27 @@
     "title": "100 MB free residential proxy bandwidth",
     "discount": "FREE",
     "description": "Try the ScrapeOps Residential Proxy Aggregator with 100 MB of free bandwidth. No credit card required. Paid plans start at $15/month for 3 GB. Verified on the official pricing page on Dec 2, 2026."
+  },
+  {
+    "storeId": "",
+    "expiry": "",
+    "visible": true,
+    "featured": true,
+    "id": "offer_scrapeops_coupon",
+    "brand": "ScrapeOps",
+    "domain": "scrapeops.io",
+    "logo": "",
+    "category": "Proxies & Privacy",
+    "link": "https://scrapeops.io/?fpr=thu-hien-58c182",
+    "title": "ScrapeOps coupon code for paid plans",
+    "type": "code",
+    "code": "wb4HPAv6",
+    "discount": "COUPON",
+    "description": "Enter \"wb4HPAv6\" at checkout when you upgrade to a paid ScrapeOps plan. Sign up through this link first to get 1,000 free API credits with no credit card. The discount is shown at checkout.",
+    "order": 33,
+    "clicks": 0,
+    "reveals": 0,
+    "createdAt": "2026-12-02T10:00:00.000Z",
+    "updatedAt": "2026-12-02T10:00:00.000Z"
   }
 ]
