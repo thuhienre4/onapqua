@@ -147,55 +147,6 @@
     "seedVersion": 2
   },
   {
-    "id": "review_topaz_labs",
-    "title": "Topaz Labs Review: AI Photo and Video Enhancement for Creators",
-    "slug": "topaz-labs-review",
-    "excerpt": "Topaz Labs makes AI tools that upscale, sharpen and denoise photos and videos. Here is what the new Topaz Studio subscription gives you.",
-    "content": "This review summarizes official product information together with user feedback and expert reviews from trusted sources (listed at the end). Prices change often, so always confirm the current offer on the official site.\n\n## Overview\n\nTopaz Labs is best known for Gigapixel (image upscaling), Photo AI (sharpen, denoise, face recovery) and Video AI (upscaling and frame interpolation). Photographers, video editors and archivists use it to rescue low-quality or old footage.\n\n## Key features\n\n- AI upscaling of photos and video, up to very high resolutions\n- Noise reduction, sharpening and face recovery\n- Frame interpolation for smooth slow motion\n- Topaz Studio bundle with cloud credits for heavier video jobs\n\n## Pricing\n\nIn late 2025 Topaz moved to subscriptions. According to the official pricing page, **Topaz Studio** costs about $399 billed annually (or a higher monthly price), and Studio Pro adds more cloud credits and full commercial use. There is no free plan, but trials are available.\n\n## What users say\n\nUsers consistently praise the quality of results. Long-time customers were disappointed by the end of perpetual licenses. Reviewers note occasional artifacts on skin, fabric or hair when settings are pushed too far.\n\n## Verdict\n\nIf you regularly enhance photos or video, Topaz remains one of the best tools available. Try the trial on your own files before subscribing.",
-    "category": "AI Tools",
-    "brand": "Topaz Labs",
-    "image": "https://cdn.prod.website-files.com/6005fac27a49a9cd477afb63/68ca92ea67ef60d728ed80d0_opengraph-topazlabs-r.jpg",
-    "sourceUrl": "https://www.topazlabs.com",
-    "affiliateUrl": "https://topazlabs.com/ref/3470/",
-    "ctaLabel": "Try Topaz Labs",
-    "rating": 4.2,
-    "price": "Topaz Studio around $399/year (subscription)",
-    "pros": [
-      "Industry-leading AI upscaling and denoise",
-      "Runs locally on your computer",
-      "Studio bundle covers photo and video apps",
-      "Free trial to test results"
-    ],
-    "cons": [
-      "Subscription-only since late 2025",
-      "Needs a capable GPU for video",
-      "Can create artifacts at aggressive settings"
-    ],
-    "author": "onapqua. Editorial",
-    "clicks": 0,
-    "published": true,
-    "featured": false,
-    "publishedAt": "2026-10-31T14:00:00.000Z",
-    "createdAt": "2026-10-31T14:00:00.000Z",
-    "updatedAt": "2026-10-31T14:00:00.000Z",
-    "logo": "/assets/logos/topaz-labs.png",
-    "sources": [
-      {
-        "label": "Topaz Labs pricing",
-        "url": "https://www.topazlabs.com/pricing"
-      },
-      {
-        "label": "Digital Production – Topaz moves to subscriptions",
-        "url": "https://digitalproduction.com/2025/10/02/topaz-drops-perpetual-licences-bets-on-subscriptions-with-studio-launch/"
-      },
-      {
-        "label": "G2 – Topaz Photo AI reviews",
-        "url": "https://www.g2.com/products/topaz-photo-ai/reviews"
-      }
-    ],
-    "seedVersion": 2
-  },
-  {
     "id": "review_wp_fusion",
     "title": "WP Fusion Review: Connect WordPress to Your CRM",
     "slug": "wp-fusion-review",

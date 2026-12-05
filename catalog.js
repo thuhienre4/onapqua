@@ -32,7 +32,6 @@
     'make-review': [['productivity', 'marketing'], 'Automating workflows without code'],
     'cherry-servers-review': [['hosting'], 'Dedicated bare metal with flexible billing'],
     'time4vps-review': [['hosting'], 'Cheap, reliable VPS in Europe'],
-    'topaz-labs-review': [['productivity'], 'AI photo and video enhancement'],
     'wp-fusion-review': [['wordpress', 'marketing'], 'Syncing WordPress with your CRM'],
     'wpvivid-review': [['wordpress'], 'WordPress backups and migrations'],
     'easy-affiliate-review': [['wordpress', 'marketing'], 'Running your own affiliate program'],

@@ -50,6 +50,21 @@ function ensureData() {
   if (!fs.existsSync(subscribersFile)) fs.writeFileSync(subscribersFile, '[]\n');
   importSeedPosts();
   importSeedOffers();
+  removeRetiredPosts();
+}
+
+// Reviews taken down on purpose. They are removed from live data on startup and,
+// because they stay in the seed ledger, never re-imported.
+const retiredPostIds = new Set(['review_topaz_labs']);
+
+function removeRetiredPosts() {
+  let posts = [];
+  try { posts = JSON.parse(fs.readFileSync(postsFile, 'utf8')); } catch { return; }
+  if (!Array.isArray(posts)) return;
+  const kept = posts.filter((post) => !retiredPostIds.has(post.id));
+  if (kept.length === posts.length) return;
+  fs.writeFileSync(postsFile, `${JSON.stringify(kept, null, 2)}\n`);
+  dataCache.delete(postsFile);
 }
 
 // Seed coupons are added once each (by id), so offers an admin deletes stay deleted.
