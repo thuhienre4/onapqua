@@ -53,18 +53,25 @@ function ensureData() {
   removeRetiredPosts();
 }
 
-// Reviews taken down on purpose. They are removed from live data on startup and,
-// because they stay in the seed ledger, never re-imported.
+// Reviews and coupons taken down on purpose. They are removed from live data on
+// startup and, because they stay in the seed ledgers, never re-imported.
 const retiredPostIds = new Set(['review_topaz_labs']);
+const retiredOfferIds = new Set(['offer_topaz_photo_year', 'offer_topaz_web_image']);
+
+function removeRetired(file, retiredIds) {
+  let items = [];
+  try { items = JSON.parse(fs.readFileSync(file, 'utf8')); } catch { return; }
+  if (!Array.isArray(items)) return;
+  const kept = items.filter((item) => !retiredIds.has(item.id));
+  if (kept.length === items.length) return;
+  fs.writeFileSync(file, `${JSON.stringify(kept, null, 2)}
+`);
+  dataCache.delete(file);
+}
 
 function removeRetiredPosts() {
-  let posts = [];
-  try { posts = JSON.parse(fs.readFileSync(postsFile, 'utf8')); } catch { return; }
-  if (!Array.isArray(posts)) return;
-  const kept = posts.filter((post) => !retiredPostIds.has(post.id));
-  if (kept.length === posts.length) return;
-  fs.writeFileSync(postsFile, `${JSON.stringify(kept, null, 2)}\n`);
-  dataCache.delete(postsFile);
+  removeRetired(postsFile, retiredPostIds);
+  removeRetired(offersFile, retiredOfferIds);
 }
 
 // Seed coupons are added once each (by id), so offers an admin deletes stay deleted.
