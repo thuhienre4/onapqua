@@ -42,8 +42,12 @@
     const banner = document.createElement('div');
     banner.className = 'cookie-banner';
     banner.setAttribute('role', 'dialog');
-    banner.setAttribute('aria-label', 'Cookie preferences');
-    banner.innerHTML = `<p>We use optional analytics cookies to understand which reviews and links are useful. Affiliate partners may set their own cookies when you visit them. <a href="/privacy.html#cookies">Learn more</a></p>
+    const fr = document.documentElement.lang === 'fr';
+    banner.setAttribute('aria-label', fr ? 'Préférences cookies' : 'Cookie preferences');
+    banner.innerHTML = fr
+      ? `<p>Nous utilisons des cookies de mesure d’audience facultatifs pour savoir quels articles et liens sont utiles. Nos partenaires d’affiliation peuvent déposer leurs propres cookies lorsque vous visitez leur site. <a href="/privacy.html#cookies">En savoir plus</a> (en anglais)</p>
+      <div><button type="button" data-consent="denied" class="cookie-reject">Refuser</button><button type="button" data-consent="granted" class="cookie-accept">Accepter la mesure d’audience</button></div>`
+      : `<p>We use optional analytics cookies to understand which reviews and links are useful. Affiliate partners may set their own cookies when you visit them. <a href="/privacy.html#cookies">Learn more</a></p>
       <div><button type="button" data-consent="denied" class="cookie-reject">Reject</button><button type="button" data-consent="granted" class="cookie-accept">Accept analytics</button></div>`;
     banner.addEventListener('click', (event) => {
       const choice = event.target.closest('[data-consent]')?.dataset.consent;

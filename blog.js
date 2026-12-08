@@ -39,7 +39,11 @@ document.addEventListener('DOMContentLoaded', async () => {
     const matches = posts.filter((post) => (!category || post.category === category)
       && (!query || [post.title, post.brand, post.category, post.excerpt].join(' ').toLowerCase().includes(query)))
       .sort(sorters[sort.value] || sorters.new);
-    count.textContent = `${matches.length} result${matches.length === 1 ? '' : 's'}${category ? ` in ${category}` : ''}`;
+    // With no filter, split the total the same way the home page counts it (products reviewed vs buying guides).
+    const guides = matches.filter((post) => post.category === 'Best Of').length;
+    count.textContent = !category && !query && guides
+      ? `${matches.length} articles: ${matches.length - guides} product reviews and ${guides} buying guide${guides === 1 ? '' : 's'}`
+      : `${matches.length} result${matches.length === 1 ? '' : 's'}${category ? ` in ${category}` : ''}`;
     grid.innerHTML = matches.length ? matches.map(card).join('') : '<div class="rv-empty"><h3>No matches</h3><p>Try another search or category.</p></div>';
   };
 

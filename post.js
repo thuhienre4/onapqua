@@ -56,7 +56,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     });
   }
 
-  const others = (await fetchPosts()).filter((item) => item.id !== post.id);
+  const others = (await fetchPosts(post.lang || 'en')).filter((item) => item.id !== post.id);
   const related = [...others.filter((item) => item.category === post.category), ...others.filter((item) => item.category !== post.category)].slice(0, 3);
   if (related.length) {
     document.querySelector('#related-reviews').innerHTML = related.map(card).join('');

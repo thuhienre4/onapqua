@@ -8,6 +8,9 @@ const siteName = 'onapqua.';
 const tagline = 'Software reviews for small online businesses';
 const defaultDescription = 'Honest, research-based reviews of WordPress plugins, hosting and marketing tools for small online businesses, with clear pricing, pros, cons and who each one suits.';
 
+// The site's author: a consistent pen name, explained on the About page.
+const author = { name: 'Alex Tran', url: '/about.html#author' };
+
 const nav = [
   ['reviews', '/blog.html', 'Reviews'],
   ['best', '/best-software.html', 'Best Software'],
@@ -15,6 +18,9 @@ const nav = [
   ['coupons', '/coupons.html', 'Deals & Coupons'],
   ['about', '/about.html', 'About Us'],
 ];
+
+// French labels for the shared header and footer on /fr/ pages.
+const navFr = { reviews: 'Tests (EN)', best: 'Meilleurs logiciels (EN)', comparisons: 'Comparatifs (EN)', coupons: 'Bons plans (EN)', about: '\u00c0 propos (EN)' };
 
 // Set by the server: affiliate link metadata for analytics, and the public GA4 config.
 let linkInfo = () => new Map();
@@ -51,11 +57,12 @@ function topazBanner() {
 
 const searchIcon = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>';
 
-function header(active) {
-  return `<a class="skip-link" href="#main">Skip to content</a>
+function header(active, lang = 'en') {
+  const fr = lang === 'fr';
+  return `<a class="skip-link" href="#main">${fr ? 'Aller au contenu' : 'Skip to content'}</a>
   <header class="site-header"><div class="container header-inner">
-    <a class="brand-logo" href="/" aria-label="onapqua. home"><img class="brand-logo-mark" src="/assets/logo.svg" alt="" width="34" height="34" /><span class="brand-logo-text"><span class="brand-logo-name">onapqua<span class="brand-dot">.</span></span><span class="brand-logo-tag">${tagline}</span></span></a>
-    <nav class="main-nav" id="main-nav" aria-label="Main navigation">${nav.map(([key, href, label]) => `<a${key === active ? ' class="active" aria-current="page"' : ''} href="${href}">${escapeHtml(label)}</a>`).join('')}</nav>
+    <a class="brand-logo" href="${fr ? '/fr/' : '/'}" aria-label="onapqua. ${fr ? 'accueil' : 'home'}"><img class="brand-logo-mark" src="/assets/logo.svg" alt="" width="34" height="34" /><span class="brand-logo-text"><span class="brand-logo-name">onapqua<span class="brand-dot">.</span></span><span class="brand-logo-tag">${fr ? 'Logiciels pour ind\u00e9pendants et petites entreprises' : tagline}</span></span></a>
+    <nav class="main-nav" id="main-nav" aria-label="${fr ? 'Navigation principale' : 'Main navigation'}">${fr ? `<a class="active" aria-current="page" href="/fr/">Accueil FR</a>${nav.map(([key, href]) => `<a href="${href}" hreflang="en">${escapeHtml(navFr[key])}</a>`).join('')}` : nav.map(([key, href, label]) => `<a${key === active ? ' class="active" aria-current="page"' : ''} href="${href}">${escapeHtml(label)}</a>`).join('')}</nav>
     <div class="header-tools">
       <button class="icon-btn" type="button" data-search-toggle aria-expanded="false" aria-controls="site-search" aria-label="Search">${searchIcon}</button>
       <button class="icon-btn nav-toggle" type="button" data-nav-toggle aria-expanded="false" aria-controls="main-nav" aria-label="Menu"><span></span><span></span><span></span></button>
@@ -65,31 +72,47 @@ function header(active) {
   </header>`;
 }
 
-function footer() {
+function footer(lang = 'en') {
+  if (lang === 'fr') return footerFr();
   return `<footer class="site-footer">
     <div class="container site-footer-grid">
       <div class="site-footer-brand"><a href="/"><img class="footer-logo-mark" src="/assets/logo.svg" alt="" width="40" height="40" loading="lazy" /><strong>onapqua.</strong></a><p>${tagline}: what each tool does, what it costs and who it suits.</p><small>Independent reviews &middot; Updated regularly</small></div>
-      <nav class="site-footer-column" aria-label="Explore"><h2>Explore</h2><a href="/blog.html">All reviews</a><a href="/best-software.html">Best software</a><a href="/comparisons.html">Comparisons</a><a href="/alternatives.html">Alternatives</a><a href="/coupons.html">Deals &amp; coupons</a><a href="/products.html">Product directory</a></nav>
+      <nav class="site-footer-column" aria-label="Explore"><h2>Explore</h2><a href="/blog.html">All reviews</a><a href="/best-software.html">Best software</a><a href="/comparisons.html">Comparisons</a><a href="/alternatives.html">Alternatives</a><a href="/coupons.html">Deals &amp; coupons</a><a href="/products.html">Product directory</a><a href="/fr/" hreflang="fr" lang="fr">En fran\u00e7ais</a></nav>
       <nav class="site-footer-column" aria-label="Company"><h2>Company</h2><a href="/about.html">About Onapqua</a><a href="/editorial-policy.html">Editorial policy</a><a href="/methodology.html">Review methodology</a><a href="mailto:hello@onapqua.com">Contact</a></nav>
       <nav class="site-footer-column" aria-label="Legal"><h2>Legal</h2><a href="/affiliate-disclosure.html">Affiliate disclosure</a><a href="/privacy.html">Privacy policy</a><a href="/terms.html">Terms of service</a><a href="/sitemap.html">Sitemap</a><a href="#cookie-settings" data-cookie-settings>Cookie settings</a></nav>
     </div>
     <div class="container site-footer-bottom"><span>&copy; ${new Date().getUTCFullYear()} onapqua. All rights reserved.</span><span>Some links are affiliate links. We may earn a commission at no extra cost to you.</span></div>
   </footer>
   <script>window.OQ_CONFIG = ${JSON.stringify(publicConfig()).replace(/</g, '\\u003c')};</script>
-  <script src="/site.js?v=2" defer></script>`;
+  <script src="/site.js?v=3" defer></script>`;
+}
+
+function footerFr() {
+  return `<footer class="site-footer">
+    <div class="container site-footer-grid">
+      <div class="site-footer-brand"><a href="/fr/"><img class="footer-logo-mark" src="/assets/logo.svg" alt="" width="40" height="40" loading="lazy" /><strong>onapqua.</strong></a><p>Tests et guides de logiciels pour ind\u00e9pendants et petites entreprises : ce que fait chaque outil, ce qu\u2019il co\u00fbte et \u00e0 qui il convient.</p><small>Par ${author.name} &middot; Mis \u00e0 jour r\u00e9guli\u00e8rement</small></div>
+      <nav class="site-footer-column" aria-label="En fran\u00e7ais"><h2>En fran\u00e7ais</h2><a href="/fr/">Tous les articles</a><a href="/review/indy-avis">Avis Indy</a><a href="/review/indy-vs-tiime">Indy ou Tiime</a><a href="/review/facturation-electronique-2026-auto-entrepreneur">Facturation \u00e9lectronique 2026</a></nav>
+      <nav class="site-footer-column" aria-label="Le site"><h2>Le site (en anglais)</h2><a href="/" hreflang="en">Accueil</a><a href="/about.html" hreflang="en">\u00c0 propos</a><a href="/editorial-policy.html" hreflang="en">Politique \u00e9ditoriale</a><a href="/methodology.html" hreflang="en">M\u00e9thode de notation</a><a href="mailto:hello@onapqua.com">Contact : hello@onapqua.com</a></nav>
+      <nav class="site-footer-column" aria-label="Mentions"><h2>Mentions</h2><a href="/affiliate-disclosure.html" hreflang="en">Liens d\u2019affiliation</a><a href="/privacy.html" hreflang="en">Confidentialit\u00e9</a><a href="/terms.html" hreflang="en">Conditions d\u2019utilisation</a><a href="#cookie-settings" data-cookie-settings>Cookies</a></nav>
+    </div>
+    <div class="container site-footer-bottom"><span>&copy; ${new Date().getUTCFullYear()} onapqua. Tous droits r\u00e9serv\u00e9s.</span><span>Certains liens sont des liens d\u2019affiliation : nous pouvons toucher une commission, sans surco\u00fbt pour vous.</span></div>
+  </footer>
+  <script>window.OQ_CONFIG = ${JSON.stringify(publicConfig()).replace(/</g, '\\u003c')};</script>
+  <script src="/site.js?v=3" defer></script>`;
 }
 
 function jsonLd(value) {
   return `<script type="application/ld+json">${JSON.stringify(value).replace(/</g, '\\u003c')}</script>`;
 }
 
-function head({ siteUrl, path, title, description, image, type = 'website', extra = '' }) {
+function head({ siteUrl, path, title, description, image, type = 'website', extra = '', lang = 'en' }) {
   const url = `${siteUrl}${path}`;
   const ogImage = image ? (image.startsWith('/') ? `${siteUrl}${image}` : image) : `${siteUrl}/assets/og-default.png`;
   return `<title>${escapeHtml(title)}</title>
   <meta name="description" content="${escapeHtml(description)}" />
   <link rel="canonical" href="${escapeHtml(url)}" />
   <meta property="og:site_name" content="${siteName}" />
+  <meta property="og:locale" content="${lang === 'fr' ? 'fr_FR' : 'en_US'}" />
   <meta property="og:type" content="${type}" />
   <meta property="og:title" content="${escapeHtml(title)}" />
   <meta property="og:description" content="${escapeHtml(description)}" />
@@ -104,6 +127,7 @@ function head({ siteUrl, path, title, description, image, type = 'website', extr
 }
 
 const pages = {
+  '/fr/index.html': { title: 'Logiciels pour auto-entrepreneurs : tests et guides | onapqua.', description: 'Avis Indy, comparatif Indy ou Tiime et guide de la facturation \u00e9lectronique 2026 pour les auto-entrepreneurs, avec prix officiels et sources.' },
   '/index.html': { title: 'onapqua. | Software Reviews for Small Online Businesses', description: defaultDescription },
   '/blog.html': { title: 'All Reviews | onapqua.', description: 'Browse every onapqua. review by category, with ratings, pros, cons and where to buy.' },
   '/about.html': { title: 'About onapqua. & How We Review', description: 'Who we are, how we research and score products, and how onapqua. is funded.' },
@@ -136,7 +160,7 @@ const newestFirst = (posts) => [...posts].sort((a, b) => new Date(b.publishedAt)
 
 // Server-rendered sections, so search engines see real content and links instead of a loading message.
 const sitemapList = (posts) => {
-  const links = [['/', 'Home'], ['/blog.html', 'All reviews'], ['/best-software.html', 'Best software'], ['/comparisons.html', 'Comparisons'], ['/alternatives.html', 'Alternatives'], ['/coupons.html', 'Deals & coupons'], ['/products.html', 'Product directory'], ['/about.html', 'About Onapqua'], ['/editorial-policy.html', 'Editorial policy'], ['/methodology.html', 'Review methodology'], ['/affiliate-disclosure.html', 'Affiliate disclosure'], ['/privacy.html', 'Privacy policy'], ['/terms.html', 'Terms of service']];
+  const links = [['/', 'Home'], ['/blog.html', 'All reviews'], ['/best-software.html', 'Best software'], ['/comparisons.html', 'Comparisons'], ['/alternatives.html', 'Alternatives'], ['/coupons.html', 'Deals & coupons'], ['/products.html', 'Product directory'], ['/fr/', 'En fran\u00e7ais (French articles)'], ['/about.html', 'About Onapqua'], ['/editorial-policy.html', 'Editorial policy'], ['/methodology.html', 'Review methodology'], ['/affiliate-disclosure.html', 'Affiliate disclosure'], ['/privacy.html', 'Privacy policy'], ['/terms.html', 'Terms of service']];
   const item = ([href, label]) => `<li><a href="${escapeHtml(href)}">${escapeHtml(label)}</a></li>`;
   return `<h2>Pages</h2><ul>${links.map(item).join('')}</ul><h2>Reviews &amp; guides</h2><ul>${newestFirst(posts).map((post) => item([Reviews.reviewUrl(post), post.title])).join('')}</ul>`;
 };
@@ -144,6 +168,7 @@ const sitemapList = (posts) => {
 // Fills placeholders in a static page. Returns the original HTML when it has none.
 function renderPage(html, { siteUrl, path, posts = [] }) {
   if (!html.includes('<!--@')) return html;
+  const lang = path.startsWith('/fr/') ? 'fr' : 'en';
   const meta = pages[path] || { title: siteName, description: defaultDescription };
   const loading = '<div class="rv-loading">Loading reviews...</div>';
   const safe = posts.map(publicPost);
@@ -158,16 +183,18 @@ function renderPage(html, { siteUrl, path, posts = [] }) {
     .replace('<!--@alternatives-->', () => Catalog.alternativesDirectory(safe))
     .replace('<!--@sitemap-->', () => sitemapList(safe))
     .replace('<!--@topaz-banner-->', topazBanner)
+    .replace('<!--@fr-posts-->', () => newestFirst(safe).map(Reviews.card).join('') || '<p class="rv-empty">Articles \u00e0 venir.</p>')
+    .replace(/<!--@author-->/g, author.name)
     .replace('<!--@count-->', () => String(products.length))
-    .replace('<!--@head-->', head({ siteUrl, path: path === '/index.html' ? '/' : path, ...meta, extra: path === '/index.html' ? siteSchema(siteUrl) : '' }))
-    .replace(/<!--@header:(\w+)-->/, (_, active) => header(active))
-    .replace('<!--@footer-->', footer());
+    .replace('<!--@head-->', head({ siteUrl, path: path === '/index.html' ? '/' : path === '/fr/index.html' ? '/fr/' : path, ...meta, lang, extra: path === '/index.html' ? siteSchema(siteUrl) : '' }))
+    .replace(/<!--@header:(\w+)-->/, (_, active) => header(active, lang))
+    .replace('<!--@footer-->', footer(lang));
 }
 
 function publicPost(post) {
   const { affiliateUrl, clicks, ...safe } = post;
   const info = post.linkId ? linkInfo().get(post.linkId) : null;
-  return { ...safe, hasLink: Boolean(affiliateUrl), aff: info ? { id: post.linkId, ...info } : null };
+  return { ...safe, hasLink: Boolean(affiliateUrl), aff: info ? { id: post.linkId, ...info } : null, ...(post.author === author.name ? { authorUrl: author.url } : {}) };
 }
 
 // Pre-renders a single review: SEO tags, structured data and the article body.
@@ -180,19 +207,21 @@ function renderReview(html, { siteUrl, post, posts = [] }) {
       .replace('<!--@article-->', '<div class="container rv-section"><div class="rv-empty"><h1>Review not found</h1><p>This review may have been moved or unpublished.</p><a class="rv-btn" href="/blog.html">Browse all reviews</a></div></div>');
   }
   const safe = { ...publicPost(post), bestFor: Catalog.bestForOf(post) };
+  const lang = post.lang === 'fr' ? 'fr' : 'en';
+  const strings = Reviews.t(post);
   const path = `/review/${encodeURIComponent(post.slug)}`;
   const url = `${siteUrl}${path}`;
   const image = post.image ? (post.image.startsWith('/') ? `${siteUrl}${post.image}` : post.image) : `${siteUrl}/assets/og-default.png`;
   const graph = [
     { '@type': 'BreadcrumbList', itemListElement: [
-      { '@type': 'ListItem', position: 1, name: 'Home', item: `${siteUrl}/` },
-      { '@type': 'ListItem', position: 2, name: 'Reviews', item: `${siteUrl}/blog.html` },
+      { '@type': 'ListItem', position: 1, name: strings.home, item: `${siteUrl}${strings.homeUrl}` },
+      { '@type': 'ListItem', position: 2, name: strings.section, item: `${siteUrl}${strings.sectionUrl}` },
       { '@type': 'ListItem', position: 3, name: post.title, item: url },
     ] },
-    { '@type': 'Article', headline: post.title, description: post.excerpt, image, url,
+    { '@type': 'Article', headline: post.title, description: post.excerpt, image, url, inLanguage: lang,
       datePublished: post.publishedAt, dateModified: post.updatedAt || post.publishedAt,
       ...((post.sources || []).length ? { citation: post.sources.map((source) => source.url) } : {}),
-      author: { '@type': 'Organization', name: post.author || siteName }, publisher: { '@type': 'Organization', name: siteName, logo: { '@type': 'ImageObject', url: `${siteUrl}/assets/logo.svg` } } },
+      author: post.author === author.name ? { '@type': 'Person', name: author.name, url: `${siteUrl}${author.url}` } : { '@type': 'Organization', name: post.author || siteName }, publisher: { '@type': 'Organization', name: siteName, logo: { '@type': 'ImageObject', url: `${siteUrl}/assets/logo.svg` } } },
   ];
   if (post.rating && post.brand) {
     graph.push({ '@type': 'Review', name: post.title, url, datePublished: post.publishedAt,
@@ -207,15 +236,16 @@ function renderReview(html, { siteUrl, post, posts = [] }) {
   ${jsonLd({ '@context': 'https://schema.org', '@graph': graph })}
   <script>window.__REVIEW__ = ${JSON.stringify(safe).replace(/</g, '\\u003c')};</script>`;
   return html
-    .replace('<!--@head-->', head({ siteUrl, path, title: post.seoTitle || `${post.title} | onapqua.`, description: post.metaDescription || post.excerpt || post.title, image: post.image, type: 'article', extra }))
-    .replace(/<!--@header:(\w+)-->/, header('reviews'))
-    .replace('<!--@footer-->', footer())
+    .replace('<html lang="en">', `<html lang="${lang}">`)
+    .replace('<!--@head-->', head({ siteUrl, path, title: post.seoTitle || `${post.title} | onapqua.`, description: post.metaDescription || post.excerpt || post.title, image: post.image, type: 'article', extra, lang }))
+    .replace(/<!--@header:(\w+)-->/, header('reviews', lang))
+    .replace('<!--@footer-->', footer(lang))
     .replace('<!--@article-->', () => withRelated(Reviews.article(safe), post, posts).replace('<!--@alternatives-->', () => alternativesBlock(safe, posts)));
 }
 
 // "Alternatives to X" comparison table inside a review.
 function alternativesBlock(post, posts) {
-  if (Catalog.isGuide(post)) return '';
+  if (Catalog.isGuide(post) || (post.lang && post.lang !== 'en')) return '';
   const items = Catalog.alternativesFor(post, posts.map(publicPost));
   if (!items.length) return '';
   return `<section class="rv-alternatives" aria-labelledby="alternatives"><h2 id="alternatives">${escapeHtml(post.brand)} alternatives</h2><p class="rv-sources-note">Other top-rated options in the same category, ranked by our review score.</p>${Catalog.compareTable(items, 'alternatives_table')}</section>`;
@@ -234,7 +264,7 @@ function withRelated(markup, post, posts) {
 
 function sitemap(siteUrl, posts) {
   const urls = [
-    ['/', null, '1.0'], ['/blog.html', null, '0.9'], ['/best-software.html', null, '0.9'], ['/comparisons.html', null, '0.8'], ['/alternatives.html', null, '0.8'], ['/editorial-policy.html', null, '0.3'], ['/methodology.html', null, '0.4'], ['/sitemap.html', null, '0.2'], ['/products.html', null, '0.6'], ['/coupons.html', null, '0.5'], ['/about.html', null, '0.5'],
+    ['/', null, '1.0'], ['/blog.html', null, '0.9'], ['/best-software.html', null, '0.9'], ['/comparisons.html', null, '0.8'], ['/alternatives.html', null, '0.8'], ['/editorial-policy.html', null, '0.3'], ['/methodology.html', null, '0.4'], ['/sitemap.html', null, '0.2'], ['/products.html', null, '0.6'], ['/coupons.html', null, '0.5'], ['/about.html', null, '0.5'], ['/fr/', null, '0.7'],
     ['/affiliate-disclosure.html', null, '0.3'], ['/privacy.html', null, '0.2'], ['/terms.html', null, '0.2'],
     ...posts.map((post) => [`/review/${encodeURIComponent(post.slug)}`, post.updatedAt || post.publishedAt, '0.8']),
   ];

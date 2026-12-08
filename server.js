@@ -51,7 +51,28 @@ function ensureData() {
   importSeedPosts();
   importSeedOffers();
   removeRetiredPosts();
+  renameDefaultAuthor();
 }
+
+// Articles are signed with one consistent pen name (see the About page) instead of
+// the old generic "onapqua. Editorial" byline.
+const authorName = 'Alex Tran';
+function renameDefaultAuthor() {
+  let posts = [];
+  try { posts = JSON.parse(fs.readFileSync(postsFile, 'utf8')); } catch { return; }
+  if (!Array.isArray(posts)) return;
+  let changed = false;
+  for (const post of posts) {
+    if (!post.author || post.author === 'onapqua. Editorial') { post.author = authorName; changed = true; }
+  }
+  if (!changed) return;
+  fs.writeFileSync(postsFile, `${JSON.stringify(posts, null, 2)}
+`);
+  dataCache.delete(postsFile);
+}
+
+// Each article has a language; English listings and French listings stay separate.
+const langOf = (post) => (post.lang === 'fr' ? 'fr' : 'en');
 
 // Reviews and coupons taken down on purpose. They are removed from live data on
 // startup and, because they stay in the seed ledgers, never re-imported.
@@ -435,7 +456,8 @@ function cleanPost(payload, previous = {}) {
     price: text(payload.price ?? previous.price, 120),
     pros: lines(payload.pros ?? previous.pros),
     cons: lines(payload.cons ?? previous.cons),
-    author: text(payload.author ?? previous.author, 100),
+    author: text(payload.author ?? previous.author, 100) || authorName,
+    lang: (payload.lang ?? previous.lang) === 'fr' ? 'fr' : 'en',
     clicks: Number(previous.clicks || 0),
     published: payload.published === true,
     featured: payload.featured === true,
@@ -541,13 +563,15 @@ function clientIp(req) { return text(req.headers['x-forwarded-for'] || req.socke
 function serveStatic(req, res, pathname) {
   if (pathname === '/') pathname = '/index.html';
   if (pathname === '/admin') pathname = '/admin.html';
+  if (pathname === '/fr') { res.writeHead(301, { Location: '/fr/' }); return res.end(); }
+  if (pathname === '/fr/') pathname = '/fr/index.html';
   const reviewMatch = pathname.match(/^\/review\/([^/]+)\/?$/);
   if (reviewMatch) {
     const slugValue = decodeURIComponent(reviewMatch[1]);
     const posts = readArray(postsFile).filter((item) => item.published === true);
     const post = posts.find((item) => item.slug === slugValue);
     if (post && req.method === 'GET') tracking.recordView(`/review/${post.slug}`, req.headers['user-agent']);
-    const html = render.renderReview(fs.readFileSync(path.join(root, 'post.html'), 'utf8'), { siteUrl, post, posts });
+    const html = render.renderReview(fs.readFileSync(path.join(root, 'post.html'), 'utf8'), { siteUrl, post, posts: post ? posts.filter((item) => langOf(item) === langOf(post)) : posts });
     return send(res, post ? 200 : 404, req.method === 'HEAD' ? '' : html, mimeTypes['.html'], { 'Cache-Control': 'no-cache' });
   }
   const decoded = decodeURIComponent(pathname);
@@ -560,7 +584,8 @@ function serveStatic(req, res, pathname) {
   }
   // Pages are rendered with live review data, so they skip file-based ETags.
   if (file.endsWith('.html')) {
-    const posts = readArray(postsFile).filter((item) => item.published === true);
+    const lang = decoded.startsWith('/fr/') ? 'fr' : 'en';
+    const posts = readArray(postsFile).filter((item) => item.published === true && langOf(item) === lang);
     if (req.method === 'GET' && !decoded.startsWith('/admin')) tracking.recordView(decoded === '/index.html' ? '/' : decoded, req.headers['user-agent']);
     const page = render.renderPage(fs.readFileSync(file, 'utf8'), { siteUrl, path: decoded, posts });
     return send(res, 200, req.method === 'HEAD' ? '' : page, mimeTypes['.html'], { 'Cache-Control': 'no-cache' });
@@ -693,7 +718,8 @@ const server = http.createServer(async (req, res) => {
     }
 
     if (req.method === 'GET' && url.pathname === '/api/blog') {
-      const posts = readArray(postsFile).filter((post) => post.published === true).sort((a, b) => new Date(b.publishedAt) - new Date(a.publishedAt));
+      const lang = url.searchParams.get('lang') === 'fr' ? 'fr' : 'en';
+      const posts = readArray(postsFile).filter((post) => post.published === true && langOf(post) === lang).sort((a, b) => new Date(b.publishedAt) - new Date(a.publishedAt));
       return publicJson(req, res, posts.map(render.publicPost));
     }
 
