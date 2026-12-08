@@ -21,6 +21,33 @@ let linkInfo = () => new Map();
 let publicConfig = () => ({});
 const setLinkInfo = (fn) => { linkInfo = fn; };
 const setPublicConfig = (fn) => { publicConfig = fn; };
+let topazLinkIds = [];
+const setTopazLinks = (ids) => { topazLinkIds = ids.filter(Boolean); };
+
+// Sponsored Topaz Labs banner on the coupons page. Clicks go through the tracked /go/ redirect.
+function topazBanner() {
+  if (!topazLinkIds.length) return '';
+  const topazLinkId = topazLinkIds[Math.floor(Math.random() * topazLinkIds.length)];
+  const href = `/go/${encodeURIComponent(topazLinkId)}?c=coupons_banner`;
+  return `<section class="rv-section rv-promo-section" aria-label="Sponsored">
+      <div class="container">
+        <a class="rv-promo" href="${escapeHtml(href)}" target="_blank" rel="sponsored nofollow noopener" data-product="Topaz Labs" data-cta="coupons_banner">
+          <span class="rv-promo-text">
+            <span class="rv-promo-tag">Sponsored &middot; affiliate link</span>
+            <strong>Turn blurry, low-res shots into <em>sharp, detailed images</em></strong>
+            <span class="rv-promo-sub">Topaz Labs uses AI to upscale, sharpen and denoise photos and videos. Check current plans and prices on the official site.</span>
+            <span class="rv-promo-points"><span>Upscale</span><span>Sharpen</span><span>Denoise</span><span>Video</span></span>
+            <span class="rv-btn rv-promo-cta">Try Topaz Labs &#8599;</span>
+          </span>
+          <span class="rv-promo-visual" aria-hidden="true">
+            <span class="rv-promo-half rv-promo-before"><i>Before</i></span>
+            <span class="rv-promo-half rv-promo-after"><i>After</i></span>
+            <span class="rv-promo-split"></span>
+          </span>
+        </a>
+      </div>
+    </section>`;
+}
 
 const searchIcon = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>';
 
@@ -130,6 +157,7 @@ function renderPage(html, { siteUrl, path, posts = [] }) {
     .replace('<!--@guides-->', () => Catalog.guideCards(newestFirst(safe)))
     .replace('<!--@alternatives-->', () => Catalog.alternativesDirectory(safe))
     .replace('<!--@sitemap-->', () => sitemapList(safe))
+    .replace('<!--@topaz-banner-->', topazBanner)
     .replace('<!--@count-->', () => String(products.length))
     .replace('<!--@head-->', head({ siteUrl, path: path === '/index.html' ? '/' : path, ...meta, extra: path === '/index.html' ? siteSchema(siteUrl) : '' }))
     .replace(/<!--@header:(\w+)-->/, (_, active) => header(active))
@@ -230,4 +258,4 @@ Sitemap: ${siteUrl}/sitemap.xml
 `;
 }
 
-module.exports = { renderPage, renderReview, sitemap, robots, publicPost, setLinkInfo, setPublicConfig };
+module.exports = { renderPage, renderReview, sitemap, robots, publicPost, setLinkInfo, setPublicConfig, setTopazLinks };

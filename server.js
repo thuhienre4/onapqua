@@ -589,6 +589,10 @@ tracking.syncFrom(postsFile, offersFile);
 const linkInfo = () => new Map(tracking.links().map((link) => { let domain = ''; try { domain = new URL(link.destination).hostname.replace(/^www\./, ''); } catch { /* invalid */ } return [link.id, { network: link.network, merchant: link.merchant, domain }]; }));
 render.setLinkInfo(linkInfo);
 render.setPublicConfig(() => tracking.publicConfig());
+// Topaz Labs banner on /coupons.html: each page view shows one of these affiliate links at
+// random. Each is its own central link, so clicks are tracked per link like any offer.
+const topazRefs = ['https://topazlabs.com/ref/3470/'];
+render.setTopazLinks(topazRefs.map((destination) => tracking.ensureLink({ destination, name: 'Topaz Labs', merchant: 'Topaz Labs', product: 'Topaz Labs', category: 'Photo & video', preferredId: 'topaz-labs' })));
 
 // Same-origin check for state-changing admin requests (CSRF defence alongside SameSite cookies).
 function sameOrigin(req) {
