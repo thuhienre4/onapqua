@@ -4,7 +4,7 @@ const Reviews = require('./reviews.js');
 const Catalog = require('./catalog.js');
 
 const { escapeHtml } = Reviews;
-const siteName = 'onapqua.';
+const siteName = 'Shelf & Score';
 const tagline = 'Software reviews for small online businesses';
 const defaultDescription = 'Honest, research-based reviews of WordPress plugins, hosting and marketing tools for small online businesses, with clear pricing, pros, cons and who each one suits.';
 
@@ -27,6 +27,16 @@ let linkInfo = () => new Map();
 let publicConfig = () => ({});
 const setLinkInfo = (fn) => { linkInfo = fn; };
 const setPublicConfig = (fn) => { publicConfig = fn; };
+// Box colours follow the product ranking (guides and French articles come after), so a
+// product keeps one colour on every page and neighbours on a shelf differ.
+let allPosts = () => [];
+const setPosts = (fn) => { allPosts = fn; };
+const toneOf = (post) => {
+  const posts = allPosts();
+  const ranked = Catalog.topRated(posts).filter(Reviews.isBox);
+  const order = [...ranked, ...posts.filter((item) => !ranked.includes(item))];
+  return Math.max(0, order.findIndex((item) => item.id === post.id)) % 8;
+};
 let topazLinkIds = [];
 const setTopazLinks = (ids) => { topazLinkIds = ids.filter(Boolean); };
 
@@ -61,7 +71,7 @@ function header(active, lang = 'en') {
   const fr = lang === 'fr';
   return `<a class="skip-link" href="#main">${fr ? 'Aller au contenu' : 'Skip to content'}</a>
   <header class="site-header"><div class="container header-inner">
-    <a class="brand-logo" href="${fr ? '/fr/' : '/'}" aria-label="onapqua. ${fr ? 'accueil' : 'home'}"><img class="brand-logo-mark" src="/assets/logo.svg" alt="" width="34" height="34" /><span class="brand-logo-text"><span class="brand-logo-name">onapqua<span class="brand-dot">.</span></span><span class="brand-logo-tag">${fr ? 'Logiciels pour ind\u00e9pendants et petites entreprises' : tagline}</span></span></a>
+    <a class="brand-logo" href="${fr ? '/fr/' : '/'}" aria-label="Shelf &amp; Score ${fr ? 'accueil' : 'home'}"><span class="brand-logo-name">Shelf <i>&amp;</i> Score</span></a>
     <nav class="main-nav" id="main-nav" aria-label="${fr ? 'Navigation principale' : 'Main navigation'}">${fr ? `<a class="active" aria-current="page" href="/fr/">Accueil FR</a>${nav.map(([key, href]) => `<a href="${href}" hreflang="en">${escapeHtml(navFr[key])}</a>`).join('')}` : nav.map(([key, href, label]) => `<a${key === active ? ' class="active" aria-current="page"' : ''} href="${href}">${escapeHtml(label)}</a>`).join('')}</nav>
     <div class="header-tools">
       <button class="icon-btn" type="button" data-search-toggle aria-expanded="false" aria-controls="site-search" aria-label="Search">${searchIcon}</button>
@@ -74,31 +84,35 @@ function header(active, lang = 'en') {
 
 function footer(lang = 'en') {
   if (lang === 'fr') return footerFr();
-  return `<footer class="site-footer">
+  return `<div class="floor" aria-hidden="true"></div>
+  <footer class="site-footer">
     <div class="container site-footer-grid">
-      <div class="site-footer-brand"><a href="/"><img class="footer-logo-mark" src="/assets/logo.svg" alt="" width="40" height="40" loading="lazy" /><strong>onapqua.</strong></a><p>${tagline}: what each tool does, what it costs and who it suits.</p><small>Independent reviews &middot; Updated regularly</small></div>
+      <div class="site-footer-brand"><a href="/"><span class="brand-logo-name">Shelf <i>&amp;</i> Score</span></a><p>${tagline}: what each tool does, what it costs and who it suits.</p><small>Independent reviews &middot; Updated regularly</small></div>
       <nav class="site-footer-column" aria-label="Explore"><h2>Explore</h2><a href="/blog.html">All reviews</a><a href="/best-software.html">Best software</a><a href="/comparisons.html">Comparisons</a><a href="/alternatives.html">Alternatives</a><a href="/coupons.html">Deals &amp; coupons</a><a href="/products.html">Product directory</a><a href="/fr/" hreflang="fr" lang="fr">En fran\u00e7ais</a></nav>
-      <nav class="site-footer-column" aria-label="Company"><h2>Company</h2><a href="/about.html">About Onapqua</a><a href="/editorial-policy.html">Editorial policy</a><a href="/methodology.html">Review methodology</a><a href="mailto:hello@onapqua.com">Contact</a></nav>
+      <nav class="site-footer-column" aria-label="Company"><h2>Company</h2><a href="/about.html">About Shelf &amp; Score</a><a href="/editorial-policy.html">Editorial policy</a><a href="/methodology.html">Review methodology</a><a href="mailto:hello@onapqua.com">Contact</a></nav>
       <nav class="site-footer-column" aria-label="Legal"><h2>Legal</h2><a href="/affiliate-disclosure.html">Affiliate disclosure</a><a href="/privacy.html">Privacy policy</a><a href="/terms.html">Terms of service</a><a href="/sitemap.html">Sitemap</a><a href="#cookie-settings" data-cookie-settings>Cookie settings</a></nav>
     </div>
-    <div class="container site-footer-bottom"><span>&copy; ${new Date().getUTCFullYear()} onapqua. All rights reserved.</span><span>Some links are affiliate links. We may earn a commission at no extra cost to you.</span></div>
+    <div class="container site-footer-bottom"><span>&copy; ${new Date().getUTCFullYear()} Shelf &amp; Score. All rights reserved.</span><span>Some links are affiliate links. We may earn a commission at no extra cost to you.</span></div>
   </footer>
   <script>window.OQ_CONFIG = ${JSON.stringify(publicConfig()).replace(/</g, '\\u003c')};</script>
-  <script src="/site.js?v=3" defer></script>`;
+  <script src="/site.js?v=4" defer></script>
+  <script src="/market.js?v=1" defer></script>`;
 }
 
 function footerFr() {
-  return `<footer class="site-footer">
+  return `<div class="floor" aria-hidden="true"></div>
+  <footer class="site-footer">
     <div class="container site-footer-grid">
-      <div class="site-footer-brand"><a href="/fr/"><img class="footer-logo-mark" src="/assets/logo.svg" alt="" width="40" height="40" loading="lazy" /><strong>onapqua.</strong></a><p>Tests et guides de logiciels pour ind\u00e9pendants et petites entreprises : ce que fait chaque outil, ce qu\u2019il co\u00fbte et \u00e0 qui il convient.</p><small>Par ${author.name} &middot; Mis \u00e0 jour r\u00e9guli\u00e8rement</small></div>
+      <div class="site-footer-brand"><a href="/fr/"><span class="brand-logo-name">Shelf <i>&amp;</i> Score</span></a><p>Tests et guides de logiciels pour ind\u00e9pendants et petites entreprises : ce que fait chaque outil, ce qu\u2019il co\u00fbte et \u00e0 qui il convient.</p><small>Par ${author.name} &middot; Mis \u00e0 jour r\u00e9guli\u00e8rement</small></div>
       <nav class="site-footer-column" aria-label="En fran\u00e7ais"><h2>En fran\u00e7ais</h2><a href="/fr/">Tous les articles</a><a href="/review/indy-gratuit">Indy gratuit</a><a href="/review/indy-avis">Avis Indy</a><a href="/review/indy-compte-pro">Compte pro Indy</a><a href="/review/indy-vs-tiime">Indy ou Tiime</a><a href="/review/facturation-electronique-2026-auto-entrepreneur">Facturation \u00e9lectronique 2026</a></nav>
       <nav class="site-footer-column" aria-label="Le site"><h2>Le site (en anglais)</h2><a href="/" hreflang="en">Accueil</a><a href="/about.html" hreflang="en">\u00c0 propos</a><a href="/editorial-policy.html" hreflang="en">Politique \u00e9ditoriale</a><a href="/methodology.html" hreflang="en">M\u00e9thode de notation</a><a href="mailto:hello@onapqua.com">Contact : hello@onapqua.com</a></nav>
       <nav class="site-footer-column" aria-label="Mentions"><h2>Mentions</h2><a href="/affiliate-disclosure.html" hreflang="en">Liens d\u2019affiliation</a><a href="/privacy.html" hreflang="en">Confidentialit\u00e9</a><a href="/terms.html" hreflang="en">Conditions d\u2019utilisation</a><a href="#cookie-settings" data-cookie-settings>Cookies</a></nav>
     </div>
-    <div class="container site-footer-bottom"><span>&copy; ${new Date().getUTCFullYear()} onapqua. Tous droits r\u00e9serv\u00e9s.</span><span>Certains liens sont des liens d\u2019affiliation : nous pouvons toucher une commission, sans surco\u00fbt pour vous.</span></div>
+    <div class="container site-footer-bottom"><span>&copy; ${new Date().getUTCFullYear()} Shelf &amp; Score. Tous droits r\u00e9serv\u00e9s.</span><span>Certains liens sont des liens d\u2019affiliation : nous pouvons toucher une commission, sans surco\u00fbt pour vous.</span></div>
   </footer>
   <script>window.OQ_CONFIG = ${JSON.stringify(publicConfig()).replace(/</g, '\\u003c')};</script>
-  <script src="/site.js?v=3" defer></script>`;
+  <script src="/site.js?v=4" defer></script>
+  <script src="/market.js?v=1" defer></script>`;
 }
 
 function jsonLd(value) {
@@ -111,7 +125,7 @@ function head({ siteUrl, path, title, description, image, type = 'website', extr
   return `<title>${escapeHtml(title)}</title>
   <meta name="description" content="${escapeHtml(description)}" />
   <link rel="canonical" href="${escapeHtml(url)}" />
-  <meta property="og:site_name" content="${siteName}" />
+  <meta property="og:site_name" content="${escapeHtml(siteName)}" />
   <meta property="og:locale" content="${lang === 'fr' ? 'fr_FR' : 'en_US'}" />
   <meta property="og:type" content="${type}" />
   <meta property="og:title" content="${escapeHtml(title)}" />
@@ -122,27 +136,27 @@ function head({ siteUrl, path, title, description, image, type = 'website', extr
   <meta name="twitter:title" content="${escapeHtml(title)}" />
   <meta name="twitter:description" content="${escapeHtml(description)}" />
   <meta name="twitter:image" content="${escapeHtml(ogImage)}" />
-  <meta name="theme-color" content="#168fe8" />
+  <meta name="theme-color" content="#3a0a1e" />
   ${extra}`;
 }
 
 const pages = {
-  '/fr/index.html': { title: 'Logiciels pour auto-entrepreneurs : tests et guides | onapqua.', description: 'Avis Indy, comparatif Indy ou Tiime et guide de la facturation \u00e9lectronique 2026 pour les auto-entrepreneurs, avec prix officiels et sources.' },
-  '/index.html': { title: 'onapqua. | Software Reviews for Small Online Businesses', description: defaultDescription },
-  '/blog.html': { title: 'All Reviews | onapqua.', description: 'Browse every onapqua. review by category, with ratings, pros, cons and where to buy.' },
-  '/about.html': { title: 'About onapqua. & How We Review', description: 'Who we are, how we research and score products, and how onapqua. is funded.' },
-  '/privacy.html': { title: 'Privacy Policy | onapqua.', description: 'How onapqua. handles information when you visit the site.' },
-  '/terms.html': { title: 'Terms of Use | onapqua.', description: 'The terms that apply when you use onapqua.' },
-  '/products.html': { title: 'Product Directory | onapqua.', description: 'Every product we review, with our score and a direct link to the official site.' },
-  '/coupons.html': { title: 'Coupons & Deals | onapqua.', description: 'Promo codes and deals for the hosting, WordPress and AI tools we review.' },
-  '/best-software.html': { title: 'Best Software 2026: Top-Rated Tools by Category | onapqua.', description: 'The best WordPress plugins, hosting, marketing, productivity and business software, ranked by our review scores with pricing and key features.' },
-  '/comparisons.html': { title: 'Software Comparisons: Compare Tools Side by Side | onapqua.', description: 'Compare software side by side: ratings, pricing, pros, cons and best use cases, plus in-depth comparison guides.' },
-  '/alternatives.html': { title: 'Software Alternatives: Find a Better Fit | onapqua.', description: 'Top-rated alternatives to popular software, hosting and WordPress plugins, based on our reviews.' },
-  '/editorial-policy.html': { title: 'Editorial Policy | onapqua.', description: 'How onapqua. keeps reviews independent, accurate and up to date.' },
-  '/methodology.html': { title: 'Review Methodology | onapqua.', description: 'How onapqua. researches, scores and updates software reviews.' },
-  '/sitemap.html': { title: 'Sitemap | onapqua.', description: 'Every page and review on onapqua.' },
-  '/404.html': { title: 'Page not found | onapqua.', description: defaultDescription },
-  '/affiliate-disclosure.html': { title: 'Affiliate Disclosure | onapqua.', description: 'How affiliate links work on onapqua. and how they affect (and do not affect) our reviews.' },
+  '/fr/index.html': { title: 'Logiciels pour auto-entrepreneurs : tests et guides | Shelf & Score', description: 'Avis Indy, comparatif Indy ou Tiime et guide de la facturation \u00e9lectronique 2026 pour les auto-entrepreneurs, avec prix officiels et sources.' },
+  '/index.html': { title: 'Shelf & Score | Software Reviews for Small Online Businesses', description: defaultDescription },
+  '/blog.html': { title: 'All Reviews | Shelf & Score', description: 'Browse every Shelf & Score review by category, with ratings, pros, cons and where to buy.' },
+  '/about.html': { title: 'About Shelf & Score & How We Review', description: 'Who we are, how we research and score products, and how Shelf & Score is funded.' },
+  '/privacy.html': { title: 'Privacy Policy | Shelf & Score', description: 'How Shelf & Score handles information when you visit the site.' },
+  '/terms.html': { title: 'Terms of Use | Shelf & Score', description: 'The terms that apply when you use Shelf & Score' },
+  '/products.html': { title: 'Product Directory | Shelf & Score', description: 'Every product we review, with our score and a direct link to the official site.' },
+  '/coupons.html': { title: 'Coupons & Deals | Shelf & Score', description: 'Promo codes and deals for the hosting, WordPress and AI tools we review.' },
+  '/best-software.html': { title: 'Best Software 2026: Top-Rated Tools by Category | Shelf & Score', description: 'The best WordPress plugins, hosting, marketing, productivity and business software, ranked by our review scores with pricing and key features.' },
+  '/comparisons.html': { title: 'Software Comparisons: Compare Tools Side by Side | Shelf & Score', description: 'Compare software side by side: ratings, pricing, pros, cons and best use cases, plus in-depth comparison guides.' },
+  '/alternatives.html': { title: 'Software Alternatives: Find a Better Fit | Shelf & Score', description: 'Top-rated alternatives to popular software, hosting and WordPress plugins, based on our reviews.' },
+  '/editorial-policy.html': { title: 'Editorial Policy | Shelf & Score', description: 'How Shelf & Score keeps reviews independent, accurate and up to date.' },
+  '/methodology.html': { title: 'Review Methodology | Shelf & Score', description: 'How Shelf & Score researches, scores and updates software reviews.' },
+  '/sitemap.html': { title: 'Sitemap | Shelf & Score', description: 'Every page and review on Shelf & Score' },
+  '/404.html': { title: 'Page not found | Shelf & Score', description: defaultDescription },
+  '/affiliate-disclosure.html': { title: 'Affiliate Disclosure | Shelf & Score', description: 'How affiliate links work on Shelf & Score and how they affect (and do not affect) our reviews.' },
 };
 
 function siteSchema(siteUrl) {
@@ -160,7 +174,7 @@ const newestFirst = (posts) => [...posts].sort((a, b) => new Date(b.publishedAt)
 
 // Server-rendered sections, so search engines see real content and links instead of a loading message.
 const sitemapList = (posts) => {
-  const links = [['/', 'Home'], ['/blog.html', 'All reviews'], ['/best-software.html', 'Best software'], ['/comparisons.html', 'Comparisons'], ['/alternatives.html', 'Alternatives'], ['/coupons.html', 'Deals & coupons'], ['/products.html', 'Product directory'], ['/fr/', 'En fran\u00e7ais (French articles)'], ['/about.html', 'About Onapqua'], ['/editorial-policy.html', 'Editorial policy'], ['/methodology.html', 'Review methodology'], ['/affiliate-disclosure.html', 'Affiliate disclosure'], ['/privacy.html', 'Privacy policy'], ['/terms.html', 'Terms of service']];
+  const links = [['/', 'Home'], ['/blog.html', 'All reviews'], ['/best-software.html', 'Best software'], ['/comparisons.html', 'Comparisons'], ['/alternatives.html', 'Alternatives'], ['/coupons.html', 'Deals & coupons'], ['/products.html', 'Product directory'], ['/fr/', 'En fran\u00e7ais (French articles)'], ['/about.html', 'About Shelf & Score'], ['/editorial-policy.html', 'Editorial policy'], ['/methodology.html', 'Review methodology'], ['/affiliate-disclosure.html', 'Affiliate disclosure'], ['/privacy.html', 'Privacy policy'], ['/terms.html', 'Terms of service']];
   const item = ([href, label]) => `<li><a href="${escapeHtml(href)}">${escapeHtml(label)}</a></li>`;
   return `<h2>Pages</h2><ul>${links.map(item).join('')}</ul><h2>Reviews &amp; guides</h2><ul>${newestFirst(posts).map((post) => item([Reviews.reviewUrl(post), post.title])).join('')}</ul>`;
 };
@@ -174,16 +188,17 @@ function renderPage(html, { siteUrl, path, posts = [] }) {
   const safe = posts.map(publicPost);
   const products = Catalog.topRated(safe);
   return html
+    .replace('<!--@home-pack-->', () => (products.length ? Reviews.pack(products[0]) : ''))
     .replace('<!--@home-hubs-->', () => Catalog.hubCards(safe))
     .replace('<!--@home-goals-->', () => Catalog.goalCards(safe))
-    .replace('<!--@home-featured-->', () => products.slice(0, 3).map(Catalog.productCard).join('') || loading)
-    .replace('<!--@all-->', () => newestFirst(safe).map(Reviews.card).join('') || loading)
+    .replace('<!--@home-featured-->', () => Catalog.topShelf(safe) || loading)
+    .replace('<!--@all-->', () => Reviews.cards(newestFirst(safe)) || loading)
     .replace('<!--@best-->', () => Catalog.bestSections(safe))
     .replace('<!--@guides-->', () => Catalog.guideCards(newestFirst(safe)))
     .replace('<!--@alternatives-->', () => Catalog.alternativesDirectory(safe))
     .replace('<!--@sitemap-->', () => sitemapList(safe))
     .replace('<!--@topaz-banner-->', topazBanner)
-    .replace('<!--@fr-posts-->', () => newestFirst(safe).map(Reviews.card).join('') || '<p class="rv-empty">Articles \u00e0 venir.</p>')
+    .replace('<!--@fr-posts-->', () => Reviews.cards(newestFirst(safe)) || '<p class="rv-empty">Articles \u00e0 venir.</p>')
     .replace(/<!--@author-->/g, author.name)
     .replace('<!--@count-->', () => String(products.length))
     .replace('<!--@head-->', head({ siteUrl, path: path === '/index.html' ? '/' : path === '/fr/index.html' ? '/fr/' : path, ...meta, lang, extra: path === '/index.html' ? siteSchema(siteUrl) : '' }))
@@ -194,19 +209,23 @@ function renderPage(html, { siteUrl, path, posts = [] }) {
 function publicPost(post) {
   const { affiliateUrl, clicks, ...safe } = post;
   const info = post.linkId ? linkInfo().get(post.linkId) : null;
-  return { ...safe, hasLink: Boolean(affiliateUrl), aff: info ? { id: post.linkId, ...info } : null, ...(post.author === author.name ? { authorUrl: author.url } : {}) };
+  return { ...safe, hasLink: Boolean(affiliateUrl), aff: info ? { id: post.linkId, ...info } : null, bestFor: Catalog.bestForOf(post), tone: toneOf(post), ...(post.author === author.name ? { authorUrl: author.url } : {}) };
 }
+
+// Logos for a guide's cover: the reviewed products it links to.
+const coversOf = (post) => [...new Set([...String(post.content || '').matchAll(/\/review\/([\w-]+)/g)].map((match) => match[1]))]
+  .map((slug) => allPosts().find((item) => item.slug === slug && item.logo)).filter(Boolean).slice(0, 6).map(({ brand, logo }) => ({ brand, logo }));
 
 // Pre-renders a single review: SEO tags, structured data and the article body.
 function renderReview(html, { siteUrl, post, posts = [] }) {
   if (!post) {
     return html
-      .replace('<!--@head-->', head({ siteUrl, path: '/blog.html', title: 'Review not found | onapqua.', description: defaultDescription, extra: '<meta name="robots" content="noindex" />' }))
+      .replace('<!--@head-->', head({ siteUrl, path: '/blog.html', title: 'Review not found | Shelf & Score', description: defaultDescription, extra: '<meta name="robots" content="noindex" />' }))
       .replace(/<!--@header:(\w+)-->/, header('reviews'))
       .replace('<!--@footer-->', footer())
       .replace('<!--@article-->', '<div class="container rv-section"><div class="rv-empty"><h1>Review not found</h1><p>This review may have been moved or unpublished.</p><a class="rv-btn" href="/blog.html">Browse all reviews</a></div></div>');
   }
-  const safe = { ...publicPost(post), bestFor: Catalog.bestForOf(post) };
+  const safe = { ...publicPost(post), covers: coversOf(post) };
   const lang = post.lang === 'fr' ? 'fr' : 'en';
   const strings = Reviews.t(post);
   const path = `/review/${encodeURIComponent(post.slug)}`;
@@ -237,7 +256,7 @@ function renderReview(html, { siteUrl, post, posts = [] }) {
   <script>window.__REVIEW__ = ${JSON.stringify(safe).replace(/</g, '\\u003c')};</script>`;
   return html
     .replace('<html lang="en">', `<html lang="${lang}">`)
-    .replace('<!--@head-->', head({ siteUrl, path, title: post.seoTitle || `${post.title} | onapqua.`, description: post.metaDescription || post.excerpt || post.title, image: post.image, type: 'article', extra, lang }))
+    .replace('<!--@head-->', head({ siteUrl, path, title: post.seoTitle || `${post.title} | Shelf & Score`, description: post.metaDescription || post.excerpt || post.title, image: post.image, type: 'article', extra, lang }))
     .replace(/<!--@header:(\w+)-->/, header('reviews', lang))
     .replace('<!--@footer-->', footer(lang))
     .replace('<!--@article-->', () => withRelated(Reviews.article(safe), post, posts).replace('<!--@alternatives-->', () => alternativesBlock(safe, posts)));
@@ -256,10 +275,10 @@ function withRelated(markup, post, posts) {
   const others = newestFirst(posts).filter((item) => item.id !== post.id);
   const related = [...others.filter((item) => item.category === post.category), ...others.filter((item) => item.category !== post.category)].slice(0, 3);
   if (!related.length) return markup;
-  const cards = related.map((item) => Reviews.card(publicPost(item))).join('');
+  const cards = Reviews.cards(related.map(publicPost));
   return markup
     .replace('<section class="rv-section rv-related" hidden>', '<section class="rv-section rv-related">')
-    .replace('<div class="rv-grid" id="related-reviews"></div>', `<div class="rv-grid" id="related-reviews">${cards}</div>`);
+    .replace('<div id="related-reviews"></div>', `<div id="related-reviews">${cards}</div>`);
 }
 
 function sitemap(siteUrl, posts) {
@@ -288,4 +307,4 @@ Sitemap: ${siteUrl}/sitemap.xml
 `;
 }
 
-module.exports = { renderPage, renderReview, sitemap, robots, publicPost, setLinkInfo, setPublicConfig, setTopazLinks };
+module.exports = { renderPage, renderReview, sitemap, robots, publicPost, setLinkInfo, setPublicConfig, setTopazLinks, setPosts };

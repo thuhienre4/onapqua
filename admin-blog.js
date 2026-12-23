@@ -30,7 +30,7 @@ function notice(message, error = false) {
 
 // Live Google-style preview with the same fallbacks the server uses.
 function updateSeo() {
-  const title = value('seo-title') || `${value('title') || 'Review title'} | onapqua.`;
+  const title = value('seo-title') || `${value('title') || 'Review title'} | Shelf & Score`;
   const description = value('meta-description') || value('excerpt') || 'Your meta description appears here.';
   const slugText = value('slug') || value('title').toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '') || '…';
   $('#serp-title').textContent = title;

@@ -2,7 +2,7 @@
 // ticket-style codes. Codes stay hidden until revealed; revealing copies the code and opens
 // the store through the tracked /go/:id link.
 document.addEventListener('DOMContentLoaded', async () => {
-  const { escapeHtml } = window.Reviews;
+  const { escapeHtml, coupon } = window.Reviews;
   const $ = (selector) => document.querySelector(selector);
   const root = $('#offers');
   const params = new URLSearchParams(location.search);
@@ -23,37 +23,12 @@ document.addEventListener('DOMContentLoaded', async () => {
   $('#stat-brands').textContent = brands.length;
   $('#brand-filter').insertAdjacentHTML('beforeend', brands.map((brand) => `<option value="${escapeHtml(brand)}">${escapeHtml(brand)}</option>`).join(''));
 
-  const logo = (offer, size = 28) => offer.logo ? `<span class="rv-logo rv-logo-sm"><img src="${escapeHtml(offer.logo)}" alt="" width="${size}" height="${size}" loading="lazy"></span>` : '';
-
-  // Ticket-style code: masked until revealed, then shows the full code with a copy action.
-  const ticket = (offer) => revealed.has(offer.id)
-    ? `<button class="rv-ticket revealed" type="button" data-copy="${escapeHtml(revealed.get(offer.id))}" title="Copy code"><span class="rv-ticket-code">${escapeHtml(revealed.get(offer.id))}</span><span class="rv-ticket-cta">Copy</span></button>`
-    : `<button class="rv-ticket" type="button" data-reveal="${escapeHtml(offer.id)}"><span class="rv-ticket-code" aria-hidden="true">${'•'.repeat(6)}${escapeHtml(offer.codeHint || '')}</span><span class="rv-ticket-cta">Reveal code</span></button>`;
-
-  const card = (offer) => `
-    <article class="rv-offer${offer.hasCode ? ' rv-offer-code' : ''}">
-      <div class="rv-offer-value"><strong>${escapeHtml(offer.discount || 'DEAL')}</strong><span>${offer.hasCode ? 'Code' : 'Deal'}</span></div>
-      <div class="rv-offer-body">
-        <div class="rv-offer-brand">${logo(offer)}<span class="rv-chip">${escapeHtml(offer.brand)}</span><span class="rv-verified">&#10003; Verified</span></div>
-        <h2>${escapeHtml(offer.title)}</h2>
-        ${offer.description ? `<p>${escapeHtml(offer.description)}</p>` : ''}
-        ${offer.expiry ? `<small>Expires ${escapeHtml(offer.expiry)}</small>` : ''}
-      </div>
-      <div class="rv-offer-action">
-        ${offer.hasCode ? ticket(offer) : `<a class="rv-btn rv-btn-ghost" href="/go/${encodeURIComponent(offer.id)}?c=coupon_page" data-coupon="${escapeHtml(offer.id)}" data-product="${escapeHtml(offer.brand)}" data-cta="coupon_page" target="_blank" rel="sponsored nofollow noopener">Get deal &#8599;</a>`}
-      </div>
-    </article>`;
+  const card = (offer) => coupon(offer, { code: revealed.get(offer.id) || '' });
 
   const renderTop = () => {
     const top = offers.filter((offer) => offer.hasCode).sort((a, b) => Number(b.featured) - Number(a.featured) || value(b) - value(a)).slice(0, 4);
     if (!top.length) return;
-    $('#top-codes').innerHTML = top.map((offer) => `
-      <article class="rv-top-code">
-        <div class="rv-offer-brand">${logo(offer, 32)}<strong>${escapeHtml(offer.brand)}</strong></div>
-        <div class="rv-top-discount">${escapeHtml(offer.discount)}</div>
-        <p>${escapeHtml(offer.title)}</p>
-        ${ticket(offer)}
-      </article>`).join('');
+    $('#top-codes').innerHTML = top.map(card).join('');
     $('#top-codes-section').hidden = false;
   };
 
@@ -107,8 +82,8 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   const copy = async (button, code) => {
     try { await navigator.clipboard.writeText(code); } catch { /* clipboard may be blocked; the code is still visible */ }
-    const label = button.querySelector('.rv-ticket-cta');
-    if (label) { label.textContent = 'Copied!'; setTimeout(() => { label.textContent = 'Copy'; }, 1600); }
+    button.textContent = 'Copied!';
+    setTimeout(() => { button.textContent = 'Copy'; }, 1600);
   };
 
   document.addEventListener('click', async (event) => {
@@ -130,7 +105,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       if (store) store.location = data.redirect;
     } catch (error) {
       store?.close();
-      button.querySelector('.rv-ticket-cta').textContent = error.message;
+      button.textContent = error.message;
     }
   });
 

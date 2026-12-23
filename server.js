@@ -517,7 +517,7 @@ async function extractOfficialMetadata(sourceUrl) {
       sourceUrl: current.toString(),
       title: `${brand} Review: Features, Offers and Buying Notes`,
       excerpt,
-      content: `${excerpt}\n\nThis onapqua guide takes an independent look at the official product experience, who it may suit and the important pricing, availability and offer terms to verify directly on the merchant website.`,
+      content: `${excerpt}\n\nThis Shelf & Score guide takes an independent look at the official product experience, who it may suit and the important pricing, availability and offer terms to verify directly on the merchant website.`,
       image: `https://www.google.com/s2/favicons?sz=256&domain=${encodeURIComponent(current.hostname)}`,
       brand,
       category: 'Reviews',
@@ -535,7 +535,7 @@ async function extractOfficialMetadata(sourceUrl) {
   const brand = decodeHtml(metaValue(html, 'og:site_name')) || current.hostname.replace(/^www\./, '');
   const draftTitle = title || `${brand} Review: Features, Offers and Buying Notes`;
   const excerpt = description || `A practical overview of ${brand}, its main features and the details shoppers should review before choosing an offer.`;
-  const content = `${excerpt}\n\nThis onapqua guide takes an independent look at the official product experience, who it may suit and the important pricing, availability and offer terms to verify directly on the merchant website.`;
+  const content = `${excerpt}\n\nThis Shelf & Score guide takes an independent look at the official product experience, who it may suit and the important pricing, availability and offer terms to verify directly on the merchant website.`;
   return { sourceUrl: current.toString(), title: draftTitle, excerpt, content, image, brand, category: 'Reviews' };
 }
 
@@ -549,6 +549,13 @@ function cleanStore(payload, previous = {}) {
     description: text(payload.description ?? previous.description, 1200), logo: text(payload.logo ?? previous.logo, 1000),
     visible: payload.visible !== false, createdAt: previous.createdAt || new Date().toISOString(), updatedAt: new Date().toISOString(),
   };
+}
+
+// Offers disappear the day after their expiry date. Free-text expiries without a year never expire.
+function isExpired(offer) {
+  const value = text(offer.expiry);
+  const time = /\b20\d\d\b/.test(value) ? Date.parse(value) : NaN;
+  return Number.isFinite(time) && time + 86400000 <= Date.now();
 }
 
 function publicOffer(offer) {
@@ -613,6 +620,7 @@ const tracking = Tracking.create({ dataDir, readArray, writeArray, safeUrl, text
 tracking.syncFrom(postsFile, offersFile);
 const linkInfo = () => new Map(tracking.links().map((link) => { let domain = ''; try { domain = new URL(link.destination).hostname.replace(/^www\./, ''); } catch { /* invalid */ } return [link.id, { network: link.network, merchant: link.merchant, domain }]; }));
 render.setLinkInfo(linkInfo);
+render.setPosts(() => readArray(postsFile).filter((post) => post.published === true));
 render.setPublicConfig(() => tracking.publicConfig());
 // Topaz Labs banner on /coupons.html: each page view shows one of these affiliate links at
 // random. Each is its own central link, so clicks are tracked per link like any offer.
@@ -709,7 +717,7 @@ const server = http.createServer(async (req, res) => {
     }
 
     if (req.method === 'GET' && url.pathname === '/api/offers') {
-      const offers = readArray(offersFile).filter((offer) => offer.visible !== false).sort((a, b) => Number(a.order || 0) - Number(b.order || 0));
+      const offers = readArray(offersFile).filter((offer) => offer.visible !== false && !isExpired(offer)).sort((a, b) => Number(a.order || 0) - Number(b.order || 0));
       return publicJson(req, res, offers.map(publicOffer));
     }
 
@@ -740,7 +748,7 @@ const server = http.createServer(async (req, res) => {
     const codeMatch = url.pathname.match(/^\/api\/offers\/([^/]+)\/code$/);
     if (req.method === 'GET' && codeMatch) {
       const offers = readArray(offersFile); const offer = offers.find((item) => item.id === decodeURIComponent(codeMatch[1]) && item.visible !== false);
-      if (!offer || !text(offer.code)) return json(res, 404, { error: 'Coupon code is unavailable.' });
+      if (!offer || isExpired(offer) || !text(offer.code)) return json(res, 404, { error: 'Coupon code is unavailable.' });
       // A visitor revealing a code is not an edit, so updatedAt stays as is and seed refreshes still apply.
       offer.reveals = Number(offer.reveals || 0) + 1; writeArray(offersFile, offers);
       return json(res, 200, { code: offer.code, redirect: `/go/${encodeURIComponent(offer.id)}?c=coupon_page` });
@@ -943,7 +951,7 @@ const server = http.createServer(async (req, res) => {
 });
 
 server.listen(port, host, () => {
-  console.log(`onapqua running at http://${host === '0.0.0.0' ? '127.0.0.1' : host}:${port}`);
+  console.log(`Shelf & Score running at http://${host === '0.0.0.0' ? '127.0.0.1' : host}:${port}`);
   console.log(`Admin: /admin | data: ${dataDir}`);
   if (!adminPassword) console.warn('ADMIN_PASSWORD is not configured; production admin login is disabled.');
 });

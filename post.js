@@ -1,7 +1,7 @@
 // The review itself is pre-rendered by the server; this adds related reviews
 // and a sticky "check price" bar on small screens.
 document.addEventListener('DOMContentLoaded', async () => {
-  const { escapeHtml, card, goUrl, affAttrs, fetchPosts } = window.Reviews;
+  const { escapeHtml, cards, coupon, goUrl, affAttrs, fetchPosts } = window.Reviews;
   const post = window.__REVIEW__;
   if (!post) return;
 
@@ -32,12 +32,12 @@ document.addEventListener('DOMContentLoaded', async () => {
     const box = document.createElement('section');
     box.className = 'rv-deals';
     box.setAttribute('aria-labelledby', 'deals');
-    box.innerHTML = `<h2 id="deals">${escapeHtml(post.brand)} deals &amp; coupons</h2>${brandOffers.map((offer) => `
-      <div class="rv-deal"><strong>${escapeHtml(offer.discount || 'DEAL')}</strong><div><b>${escapeHtml(offer.title)}</b>${offer.description ? `<span>${escapeHtml(offer.description)}</span>` : ''}</div>
-      ${offer.hasCode ? `<button class="rv-ticket" type="button" data-reveal="${escapeHtml(offer.id)}"><span class="rv-ticket-code" aria-hidden="true">${'•'.repeat(6)}${escapeHtml(offer.codeHint || '')}</span><span class="rv-ticket-cta">Reveal code</span></button>` : `<a class="rv-btn rv-btn-ghost" href="/go/${encodeURIComponent(offer.id)}?c=review_deals" data-coupon="${escapeHtml(offer.id)}" data-product="${escapeHtml(offer.brand)}" data-cta="review_deals" target="_blank" rel="sponsored nofollow noopener">Get deal &#8599;</a>`}</div>`).join('')}`;
+    box.innerHTML = `<h2 id="deals">${escapeHtml(post.brand)} deals &amp; coupons</h2><div class="tickets">${brandOffers.map((offer) => coupon(offer, { cta: 'review_deals' })).join('')}</div>`;
     const anchor = document.querySelector('.rv-sources') || document.querySelector('.rv-final-cta');
     anchor ? anchor.before(box) : document.querySelector('.rv-article-main')?.append(box);
     box.addEventListener('click', async (event) => {
+      const copyButton = event.target.closest('[data-copy]');
+      if (copyButton) { navigator.clipboard?.writeText(copyButton.dataset.copy).then(() => { copyButton.textContent = 'Copied!'; }, () => {}); return; }
       const button = event.target.closest('[data-reveal]');
       if (!button) return;
       const store = window.open('', '_blank');
@@ -45,21 +45,21 @@ document.addEventListener('DOMContentLoaded', async () => {
         const response = await fetch(`/api/offers/${encodeURIComponent(button.dataset.reveal)}/code`);
         const data = await response.json();
         if (!response.ok) throw new Error(data.error || 'Code unavailable');
-        button.outerHTML = `<button class="rv-ticket revealed" type="button" title="Copied"><span class="rv-ticket-code">${escapeHtml(data.code)}</span><span class="rv-ticket-cta">Copied!</span></button>`;
+button.closest('.ticket').outerHTML = coupon(brandOffers.find((offer) => offer.id === button.dataset.reveal), { code: data.code, cta: 'review_deals' });
         navigator.clipboard?.writeText(data.code).catch(() => {});
         window.oqTrack?.('coupon_click', { coupon_id: button.dataset.reveal, merchant_name: post.brand, cta_position: 'review_deals', link_type: 'coupon' });
         if (store) store.location = data.redirect.replace('coupon_page', 'review_deals');
       } catch (error) {
         store?.close();
-        (button.querySelector('.rv-ticket-cta') || button).textContent = error.message;
+        button.textContent = error.message;
       }
     });
   }
 
   const others = (await fetchPosts(post.lang || 'en')).filter((item) => item.id !== post.id);
-  const related = [...others.filter((item) => item.category === post.category), ...others.filter((item) => item.category !== post.category)].slice(0, 3);
+  const related = [...others.filter((item) => item.category === post.category), ...others.filter((item) => item.category !== post.category)].slice(0, 6);
   if (related.length) {
-    document.querySelector('#related-reviews').innerHTML = related.map(card).join('');
+    document.querySelector('#related-reviews').innerHTML = cards(related);
     document.querySelector('.rv-related').hidden = false;
   }
 });

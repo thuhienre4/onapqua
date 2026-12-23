@@ -6,7 +6,7 @@
   if (isNode) module.exports = api;
   else window.Catalog = api;
 })((Reviews) => {
-  const { escapeHtml, reviewUrl, goUrl, affAttrs, stars, logoMark } = Reviews;
+  const { escapeHtml, reviewUrl, goUrl, affAttrs, stars, logoMark, isBox, shelf, box, mags, boxLogo } = Reviews;
 
   const icon = (path) => `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${path}</svg>`;
   const HUBS = [
@@ -73,27 +73,14 @@
     </a>`).join('');
 
   const goalCards = (posts) => GOALS.map((goal) => [goal, inHub(posts, goal.hub).length]).filter(([, count]) => count).map(([goal, count]) => `
-    <a class="rv-hub" href="/best-software.html#${goal.hub}">
-      <span class="rv-hub-icon">${hubBy(goal.hub).icon}</span>
+    <a class="sign" href="/best-software.html#${goal.hub}">
       <strong>${escapeHtml(goal.title)}</strong>
       <span>${escapeHtml(goal.blurb)}</span>
       <em>Compare ${count} tool${count === 1 ? '' : 's'} &rarr;</em>
     </a>`).join('');
 
-  // Product card: logo, score, pros/cons summary and a clear two-button CTA.
-  const productCard = (post) => `
-    <article class="rv-pcard">
-      <div class="rv-pcard-top">
-        ${logoMark(post) || `<span class="rv-logo rv-logo-letter">${escapeHtml(String(post.brand).charAt(0))}</span>`}
-        <div><h3><a href="${reviewUrl(post)}">${escapeHtml(post.brand)}</a></h3><span class="rv-chip">${escapeHtml(hubBy(hubsOf(post)[0])?.short || post.category || 'Review')}</span></div>
-        ${post.rating ? `<div class="rv-score-badge" aria-label="Score ${Number(post.rating).toFixed(1)} out of 5"><b>${Number(post.rating).toFixed(1)}</b><span>/5</span></div>` : ''}
-      </div>
-      <p>${escapeHtml(post.excerpt)}</p>
-      ${bestForOf(post) ? `<p class="rv-bestfor"><b>Best for:</b> ${escapeHtml(bestForOf(post))}</p>` : ''}
-      ${post.price ? `<p class="rv-bestfor"><b>Cost:</b> ${escapeHtml(post.price)}</p>` : ''}
-      <ul class="rv-pcard-pc">${(post.pros || []).slice(0, 2).map((item) => `<li class="pro">${escapeHtml(item)}</li>`).join('')}${(post.cons || []).slice(0, 1).map((item) => `<li class="con">${escapeHtml(item)}</li>`).join('')}</ul>
-      <div class="rv-pcard-actions"><a class="rv-btn rv-btn-ghost" href="${reviewUrl(post)}">Read full review</a>${visit(post, 'Visit website', '', 'product_card')}</div>
-    </article>`;
+  // Homepage shelf: the best-rated products, tracked as product_card.
+  const topShelf = (posts, limit = 12) => shelf(topRated(posts).filter(isBox).slice(0, limit), 'product_card');
 
   // Comparison table: rank, product, rating, price, key features, best for, CTA.
   const compareTable = (items, cta = 'comparison_table') => `
@@ -116,6 +103,7 @@
     const items = inHub(posts, hub.key);
     return `<section class="rv-best" id="${hub.key}" aria-labelledby="h-${hub.key}">
       <div class="rv-best-head"><span class="rv-hub-icon">${hub.icon}</span><div><h2 id="h-${hub.key}">Best ${escapeHtml(hub.label)} in ${new Date().getUTCFullYear()}</h2><p>${escapeHtml(hub.blurb)}. Ranked by our review score.</p></div></div>
+      ${items.length > 3 ? `<div class="podium">${items.slice(0, 3).map((post) => box(post, 'comparison_table')).join('')}</div>` : ''}
       ${compareTable(items)}
     </section>`;
   }).join('');
@@ -129,18 +117,12 @@
     const alternatives = alternativesFor(post, posts);
     if (!alternatives.length) return '';
     return `<section class="rv-alt" id="alt-${escapeHtml(post.slug)}" data-search="${escapeHtml([post.brand, post.category, ...alternatives.map((item) => item.brand)].join(' ').toLowerCase())}">
-      <div class="rv-alt-head">${logoMark(post, 'rv-logo rv-logo-sm')}<h2>${escapeHtml(post.brand)} alternatives</h2><a class="rv-read" href="${reviewUrl(post)}">Read ${escapeHtml(post.brand)} review &rarr;</a></div>
-      <div class="rv-alt-list">${alternatives.map((item) => `<a class="rv-alt-item" href="${reviewUrl(item)}">${logoMark(item, 'rv-logo rv-logo-sm')}<span><b>${escapeHtml(item.brand)}</b><small>${escapeHtml(bestForOf(item))}</small></span>${stars(item.rating)}</a>`).join('')}</div>
+      <div class="rv-alt-head">${boxLogo(post, 'rv-logo rv-logo-sm')}<h2>${escapeHtml(post.brand)} alternatives</h2><a class="rv-read" href="${reviewUrl(post)}">Read ${escapeHtml(post.brand)} review &rarr;</a></div>
+      <div class="rv-alt-list">${alternatives.map((item) => `<a class="rv-alt-item" href="${reviewUrl(item)}">${boxLogo(item, 'rv-logo rv-logo-sm')}<span><b>${escapeHtml(item.brand)}</b><small>${escapeHtml(bestForOf(item))}</small></span>${stars(item.rating)}</a>`).join('')}</div>
     </section>`;
   }).join('');
 
-  const guideCards = (posts) => posts.filter(isGuide).map((post) => `
-    <a class="rv-guide" href="${reviewUrl(post)}">
-      <span class="rv-guide-kicker">${escapeHtml(post.brand || 'Buyer’s guide')}</span>
-      <strong>${escapeHtml(post.title)}</strong>
-      <span>${escapeHtml(post.excerpt)}</span>
-      <em>Read the comparison &rarr;</em>
-    </a>`).join('');
+  const guideCards = (posts) => mags(posts.filter(isGuide));
 
-  return { HUBS, hubsOf, bestForOf, products, topRated, inHub, hubCards, goalCards, productCard, compareTable, bestSections, alternativesFor, alternativesDirectory, guideCards, isGuide };
+  return { HUBS, hubsOf, bestForOf, products, topRated, inHub, hubCards, goalCards, topShelf, compareTable, bestSections, alternativesFor, alternativesDirectory, guideCards, isGuide };
 });
