@@ -1,8 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Shelf &amp; Score">
-  <rect width="64" height="64" rx="14" fill="#3a0a1e"/>
-  <path d="M17 19l6-6h24l-6 6z" fill="#e4604a"/>
-  <path d="M41 19l6-6v27l-6 6z" fill="#9c1f08"/>
-  <path d="M17 19h24v27H17z" fill="#d92b0b"/>
-  <path d="M29 23l2.900 6 6.600.900-4.800 4.600 1.200 6.500-5.900-3.100-5.900 3.100 1.200-6.500-4.800-4.600 6.600-.900z" fill="#ffe14a"/>
-  <path d="M9 46h46v7H9z" fill="#fff"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512"><title>Scorewood</title><rect width="512" height="512" fill="#0a4730"/><path fill="#143a2a" d="M246 380h20v132h-20z"/><g transform="translate(136 50) scale(2.143 1.55)"><path d="M56 0 88 74H74L102 146H86L112 218Q112 232 98 232H14Q0 232 0 218L26 146H10L38 74H24Z" fill="#2f9152"/><path d="M56 0 88 74H74L102 146H86L112 218Q112 232 98 232H14Q0 232 0 218L26 146H10L38 74H24Z" fill="#04281b" opacity=".16" style="clip-path:inset(0 0 0 50%)"/></g><circle cx="206" cy="300" r="40" fill="#ffd23d"/><circle cx="206" cy="300" r="20.8" fill="#0b1f19"/><circle cx="214.0" cy="292.0" r="6.8" fill="#fff"/><circle cx="306" cy="300" r="40" fill="#ffd23d"/><circle cx="306" cy="300" r="20.8" fill="#0b1f19"/><circle cx="314.0" cy="292.0" r="6.8" fill="#fff"/></svg>

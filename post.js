@@ -1,7 +1,7 @@
 // The review itself is pre-rendered by the server; this adds related reviews
 // and a sticky "check price" bar on small screens.
 document.addEventListener('DOMContentLoaded', async () => {
-  const { escapeHtml, cards, coupon, goUrl, affAttrs, fetchPosts } = window.Reviews;
+  const { escapeHtml, wall, coupon, goUrl, affAttrs, fetchPosts } = window.Reviews;
   const post = window.__REVIEW__;
   if (!post) return;
 
@@ -32,7 +32,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     const box = document.createElement('section');
     box.className = 'rv-deals';
     box.setAttribute('aria-labelledby', 'deals');
-    box.innerHTML = `<h2 id="deals">${escapeHtml(post.brand)} deals &amp; coupons</h2><div class="tickets">${brandOffers.map((offer) => coupon(offer, { cta: 'review_deals' })).join('')}</div>`;
+    box.innerHTML = `<h2 id="deals">${escapeHtml(post.brand)} deals &amp; coupons</h2><div class="offers">${brandOffers.map((offer) => coupon(offer, { cta: 'review_deals' })).join('')}</div>`;
     const anchor = document.querySelector('.rv-sources') || document.querySelector('.rv-final-cta');
     anchor ? anchor.before(box) : document.querySelector('.rv-article-main')?.append(box);
     box.addEventListener('click', async (event) => {
@@ -45,7 +45,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         const response = await fetch(`/api/offers/${encodeURIComponent(button.dataset.reveal)}/code`);
         const data = await response.json();
         if (!response.ok) throw new Error(data.error || 'Code unavailable');
-button.closest('.ticket').outerHTML = coupon(brandOffers.find((offer) => offer.id === button.dataset.reveal), { code: data.code, cta: 'review_deals' });
+        button.closest('.offer').outerHTML = coupon(brandOffers.find((offer) => offer.id === button.dataset.reveal), { code: data.code, cta: 'review_deals' });
         navigator.clipboard?.writeText(data.code).catch(() => {});
         window.oqTrack?.('coupon_click', { coupon_id: button.dataset.reveal, merchant_name: post.brand, cta_position: 'review_deals', link_type: 'coupon' });
         if (store) store.location = data.redirect.replace('coupon_page', 'review_deals');
@@ -59,7 +59,7 @@ button.closest('.ticket').outerHTML = coupon(brandOffers.find((offer) => offer.i
   const others = (await fetchPosts(post.lang || 'en')).filter((item) => item.id !== post.id);
   const related = [...others.filter((item) => item.category === post.category), ...others.filter((item) => item.category !== post.category)].slice(0, 6);
   if (related.length) {
-    document.querySelector('#related-reviews').innerHTML = cards(related);
+    document.querySelector('#related-reviews').innerHTML = wall(related);
     document.querySelector('.rv-related').hidden = false;
   }
 });

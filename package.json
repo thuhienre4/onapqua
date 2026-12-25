@@ -2,11 +2,11 @@
   "name": "onapqua",
   "version": "1.0.0",
   "private": true,
-  "description": "Shelf & Score review site, coupons and admin API",
+  "description": "Scorewood review site, coupons and admin API",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "check": "node --check server.js && node --check catalog.js && node --check site.js && node --check market.js && node --check compare.js && node --check render.js && node --check home.js && node --check reviews.js && node --check post.js && node --check products.js && node --check coupons.js && node --check blog.js && node --check admin-blog.js && node --check tracking.js && node --check admin-tracking.js",
+    "check": "node --check server.js && node --check catalog.js && node --check site.js && node --check scorewood.js && node --check woods.js && node --check compare.js && node --check render.js && node --check home.js && node --check reviews.js && node --check post.js && node --check products.js && node --check coupons.js && node --check blog.js && node --check admin-blog.js && node --check tracking.js && node --check admin-tracking.js",
     "test": "node --test tests/tracking.test.js tests/site.test.js"
   },
   "engines": {

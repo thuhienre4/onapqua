@@ -1,5 +1,5 @@
 document.addEventListener('DOMContentLoaded', async () => {
-  const { escapeHtml, cards, fetchPosts } = window.Reviews;
+  const { escapeHtml, wall, fetchPosts } = window.Reviews;
   const params = new URLSearchParams(window.location.search);
   const form = document.querySelector('#archive-search');
   const input = form.querySelector('input');
@@ -44,7 +44,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     count.textContent = !category && !query && guides
       ? `${matches.length} articles: ${matches.length - guides} product reviews and ${guides} buying guide${guides === 1 ? '' : 's'}`
       : `${matches.length} result${matches.length === 1 ? '' : 's'}${category ? ` in ${category}` : ''}`;
-    grid.innerHTML = matches.length ? cards(matches) : '<div class="rv-empty"><h3>No matches</h3><p>Try another search or category.</p></div>';
+    grid.innerHTML = matches.length ? wall(matches) : '<div class="rv-empty"><h3>No matches</h3><p>Try another search or category.</p></div>';
   };
 
   form.addEventListener('submit', (event) => { event.preventDefault(); syncUrl(); render(); });

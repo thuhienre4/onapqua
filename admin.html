@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
-    <title>Shelf &amp; Score Admin</title>
+    <title>Scorewood Admin</title>
   <style>
     :root{color-scheme:dark;--bg:#0f0e11;--panel:#18171a;--line:#373639;--lime:#f5c84c;--text:#f3f5f9;--muted:#9aa1ad;--danger:#ff7b7b}
     *{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 15% 0,#2d2c2f,transparent 34%),var(--bg);color:var(--text);font:14px/1.45 Inter,system-ui,sans-serif}button,input,select,textarea{font:inherit}
@@ -22,7 +22,7 @@
 <body>
   <section id="login" class="login">
     <form id="login-form" class="login-card">
-      <img class="mark" src="assets/logo.svg" alt="" /><h1>Shelf &amp; Score Admin</h1><p class="muted">Publish reviews, affiliate links, coupons and deals.</p>
+      <img class="mark" src="assets/logo.svg" alt="" /><h1>Scorewood Admin</h1><p class="muted">Publish reviews, affiliate links, coupons and deals.</p>
       <label>Email<input name="email" type="email" autocomplete="username" required /></label>
       <label>Password<input name="password" type="password" autocomplete="current-password" required /></label>
       <p id="login-error" class="error"></p><button class="button" type="submit">Sign in</button>
@@ -30,7 +30,7 @@
   </section>
 
   <div id="app" class="app hidden">
-    <aside class="side"><div class="brand"><img class="mark" src="assets/logo.svg" alt="" /><strong>Shelf &amp; Score</strong></div>
+    <aside class="side"><div class="brand"><img class="mark" src="assets/logo.svg" alt="" /><strong>Scorewood</strong></div>
       <nav class="nav"><a class="button" href="/admin-blog.html">✎ <span>Reviews</span></a><a class="button secondary" href="/admin-tracking.html">▤ <span>Tracking</span></a><button class="active" data-view="offers">▦ <span>Coupons & Deals</span></button><button data-view="stores">◫ <span>Stores</span></button></nav>
       <div class="side-bottom"><button id="logout" class="button secondary" type="button">↪ <span>Log out</span></button></div>
     </aside>

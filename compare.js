@@ -1,7 +1,7 @@
 // Side-by-side comparison of up to three reviewed products. Selections live in the URL
 // (?p=slug,slug) so a comparison can be shared.
 document.addEventListener('DOMContentLoaded', async () => {
-  const { escapeHtml, stars, logoMark, reviewUrl, goUrl, affAttrs, fetchPosts } = window.Reviews;
+  const { escapeHtml, stars, mark, reviewUrl, goUrl, affAttrs, fetchPosts } = window.Reviews;
   const { topRated, bestForOf, hubsOf, HUBS } = window.Catalog;
   const products = topRated(await fetchPosts());
   const selects = [...document.querySelectorAll('#compare-pickers select')];
@@ -28,8 +28,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     history.replaceState(null, '', unique.length ? `?p=${unique.map((post) => post.slug).join(',')}` : location.pathname);
     if (unique.length < 2) { result.innerHTML = '<p class="rv-compare-hint">Choose at least two products to see the comparison.</p>'; return; }
     const top = Math.max(...unique.map((post) => Number(post.rating) || 0));
-    result.innerHTML = `<div class="receipt"><p class="receipt-head"><b>Shelf &amp; Score</b>${escapeHtml(new Date().toLocaleDateString('en-US', { dateStyle: 'long' }))}</p><div class="rv-table-wrap rv-compare-grid"><table>
-      <thead><tr><th><span class="rv-sr">Feature</span></th>${unique.map((post) => `<th scope="col"><div class="rv-prod">${logoMark(post, 'rv-logo rv-logo-sm')}<span><a href="${reviewUrl(post)}">${escapeHtml(post.brand)}</a><small>${escapeHtml(post.category || '')}</small></span></div>${Number(post.rating) === top ? '<span class="rv-winner">Highest rated</span>' : ''}</th>`).join('')}</tr></thead>
+    result.innerHTML = `<div class="duel"><table>
+      <thead><tr><th><span class="rv-sr">Feature</span></th>${unique.map((post) => `<th scope="col"><div class="rv-prod">${mark(post)}<span><a href="${reviewUrl(post)}">${escapeHtml(post.brand)}</a><small>${escapeHtml(post.category || '')}</small></span></div><span class="duel-score">${(Number(post.rating) || 0).toFixed(1)}</span><div class="gauge" aria-hidden="true" style="--s:${Number(post.rating) || 0}"></div>${Number(post.rating) === top ? '<span class="rv-winner">Highest rated</span>' : ''}</th>`).join('')}</tr></thead>
       <tbody>
         ${row('Our rating', unique.map((post) => stars(post.rating)))}
         ${row('Pricing', unique.map((post) => escapeHtml(post.price || 'See website')))}
@@ -37,7 +37,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         ${row('Pros', unique.map((post) => list(post.pros, 'pros')))}
         ${row('Cons', unique.map((post) => list(post.cons, 'cons')))}
         ${row('', unique.map((post) => `${post.hasLink ? `<a class="rv-btn rv-btn-sm" href="${goUrl(post, 'compare_tool')}" ${affAttrs(post, 'compare_tool')} target="_blank" rel="sponsored nofollow noopener">Visit website &#8599;</a>` : ''}<a class="rv-read" href="${reviewUrl(post)}">Read review</a>`))}
-      </tbody></table></div><p class="receipt-foot">Commissions never decide a rating.</p></div>`;
+      </tbody></table><p class="duel-note">Commissions never decide a rating.</p></div>`;
     window.compareList?.set(unique);
     window.oqTrack?.('comparison_view', { comparison_type: 'compare_tool', products: unique.map((post) => post.brand).join(' vs '), product_count: unique.length });
   };

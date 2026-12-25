@@ -1,5 +1,5 @@
 // Coupons & deals: filters (search, type, brand, category), a "Top coupon codes" strip and
-// ticket-style codes. Codes stay hidden until revealed; revealing copies the code and opens
+// coupon codes. Codes stay hidden until revealed; revealing copies the code and opens
 // the store through the tracked /go/:id link.
 document.addEventListener('DOMContentLoaded', async () => {
   const { escapeHtml, coupon } = window.Reviews;

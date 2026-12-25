@@ -1,4 +1,4 @@
-// Public pages: name, SEO basics, shelves, magazines and coupon expiry. Run: node --test tests/
+// Public pages: name, SEO basics, tiles, the score forest and coupon expiry. Run: node --test tests/
 const { test, before, after } = require('node:test');
 const assert = require('node:assert/strict');
 const { spawn } = require('node:child_process');
@@ -38,8 +38,8 @@ test('the reviews page links every article and has tracked price tags', async ()
   const html = await page('/blog.html');
   const english = seed.filter((post) => post.published !== false && post.lang !== 'fr');
   for (const post of english) assert.ok(html.includes(`href="/review/${post.slug}"`), post.slug);
-  assert.match(html, /class="tag" href="\/go\/[^"]+c=card" data-aff=/);
-  assert.match(html, /class="mag /);
+  assert.match(html, /class="tile-price" href="\/go\/[^"]+c=card" data-aff=/);
+  assert.match(html, /class="tile tile-wide"/);
 });
 
 test('French articles keep their tracked button on cards', async () => {
@@ -47,10 +47,28 @@ test('French articles keep their tracked button on cards', async () => {
   assert.ok((html.match(/href="\/go\/indy\/\?c=card"/g) || []).length >= 3);
 });
 
-test('neighbouring boxes on the home shelf never share a colour', async () => {
-  const tones = [...(await page('/')).matchAll(/class="box (t\d)"/g)].map((match) => match[1]);
-  assert.equal(tones.length, 12);
-  tones.slice(1).forEach((tone, index) => assert.notEqual(tone, tones[index]));
+test('every reviewed product is a tree on the home page, as tall as its score', async () => {
+  const html = await page('/');
+  const products = seed.filter((post) => post.published !== false && post.lang !== 'fr' && post.category !== 'Best Of' && post.brand);
+  const trees = [...html.matchAll(/<li style="--s:([\d.]+);[^"]*"><a href="\/review\/([\w-]+)"/g)].map(([, score, slug]) => [slug, Number(score)]);
+  assert.equal(trees.length, Math.min(25, products.length));
+  trees.forEach(([slug, score]) => assert.equal(score, Number(products.find((post) => post.slug === slug)?.rating), slug));
+  trees.slice(1).forEach(([slug, score], index) => assert.ok(score <= trees[index][1], `${slug} stands after a taller tree`));
+});
+
+test('no crown is taller than its tree', () => {
+  const { grove } = require('../catalog.js');
+  const items = [5, 4.1, 3.6, 3, 2.4].flatMap((rating) => Array.from({ length: 6 }, (_, i) => ({ slug: `p${i}`, brand: 'P', rating })));
+  const trees = [...grove(items).matchAll(/--s:([\d.]+);[\s\S]*?viewBox="0 0 \d+ (\d+)"/g)];
+  assert.equal(trees.length, 30);
+  trees.forEach(([, score, height]) => assert.ok(Number(height) <= Number(score) * 66, `${height} on a tree of ${score}`));
+});
+
+test('products always show their own logo or initial, never an animal', async () => {
+  const html = await page('/blog.html');
+  const tiles = html.split('<article class="tile">').slice(1);
+  assert.ok(tiles.length >= 25);
+  tiles.forEach((tile) => { assert.match(tile, /class="rv-logo/); assert.ok(!tile.split('</article>')[0].includes('class="cr"')); });
 });
 
 test('expired offers are hidden and their codes cannot be revealed', async () => {

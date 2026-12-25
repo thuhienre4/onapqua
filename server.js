@@ -517,7 +517,7 @@ async function extractOfficialMetadata(sourceUrl) {
       sourceUrl: current.toString(),
       title: `${brand} Review: Features, Offers and Buying Notes`,
       excerpt,
-      content: `${excerpt}\n\nThis Shelf & Score guide takes an independent look at the official product experience, who it may suit and the important pricing, availability and offer terms to verify directly on the merchant website.`,
+      content: `${excerpt}\n\nThis Scorewood guide takes an independent look at the official product experience, who it may suit and the important pricing, availability and offer terms to verify directly on the merchant website.`,
       image: `https://www.google.com/s2/favicons?sz=256&domain=${encodeURIComponent(current.hostname)}`,
       brand,
       category: 'Reviews',
@@ -535,7 +535,7 @@ async function extractOfficialMetadata(sourceUrl) {
   const brand = decodeHtml(metaValue(html, 'og:site_name')) || current.hostname.replace(/^www\./, '');
   const draftTitle = title || `${brand} Review: Features, Offers and Buying Notes`;
   const excerpt = description || `A practical overview of ${brand}, its main features and the details shoppers should review before choosing an offer.`;
-  const content = `${excerpt}\n\nThis Shelf & Score guide takes an independent look at the official product experience, who it may suit and the important pricing, availability and offer terms to verify directly on the merchant website.`;
+  const content = `${excerpt}\n\nThis Scorewood guide takes an independent look at the official product experience, who it may suit and the important pricing, availability and offer terms to verify directly on the merchant website.`;
   return { sourceUrl: current.toString(), title: draftTitle, excerpt, content, image, brand, category: 'Reviews' };
 }
 
@@ -951,7 +951,7 @@ const server = http.createServer(async (req, res) => {
 });
 
 server.listen(port, host, () => {
-  console.log(`Shelf & Score running at http://${host === '0.0.0.0' ? '127.0.0.1' : host}:${port}`);
+  console.log(`Scorewood running at http://${host === '0.0.0.0' ? '127.0.0.1' : host}:${port}`);
   console.log(`Admin: /admin | data: ${dataDir}`);
   if (!adminPassword) console.warn('ADMIN_PASSWORD is not configured; production admin login is disabled.');
 });

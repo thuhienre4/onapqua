@@ -6,17 +6,16 @@
   if (isNode) module.exports = api;
   else window.Catalog = api;
 })((Reviews) => {
-  const { escapeHtml, reviewUrl, goUrl, affAttrs, stars, logoMark, isBox, shelf, box, mags, boxLogo } = Reviews;
+  const { escapeHtml, reviewUrl, goUrl, affAttrs, stars, mark, isTool, wall } = Reviews;
 
-  const icon = (path) => `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${path}</svg>`;
   const HUBS = [
-    { key: 'wordpress', label: 'WordPress Plugins', short: 'WordPress', blurb: 'Build, protect and grow WordPress sites', icon: icon('<circle cx="12" cy="12" r="9"/><path d="M4.5 8.5 9 20M9.5 7l4 11.5M14 7h3.5l-3 9M6 7h6"/>') },
-    { key: 'seo', label: 'SEO Tools', short: 'SEO', blurb: 'Rank higher and track keywords', icon: icon('<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4M8.5 12.5l2-2 1.5 1.5 2.5-3"/>') },
-    { key: 'marketing', label: 'Marketing Software', short: 'Marketing', blurb: 'Email, affiliates, chat and social proof', icon: icon('<path d="M4 10v4l11 4V6L4 10Z"/><path d="M15 9a3 3 0 0 1 0 6M7 15l1 4h3l-1-3.5"/>') },
-    { key: 'hosting', label: 'Hosting & Domains', short: 'Hosting', blurb: 'VPS, dedicated and offshore servers', icon: icon('<rect x="4" y="4" width="16" height="7" rx="2"/><rect x="4" y="13" width="16" height="7" rx="2"/><path d="M8 7.5h.01M8 16.5h.01M12 7.5h5M12 16.5h5"/>') },
-    { key: 'proxy', label: 'Proxy & VPN', short: 'Proxy & VPN', blurb: 'Private proxies and online privacy', icon: icon('<path d="M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6l-7-3Z"/><path d="m9 12 2 2 4-4"/>') },
-    { key: 'productivity', label: 'Productivity Tools', short: 'Productivity', blurb: 'Automation, scheduling and AI tools', icon: icon('<path d="M13 3 5 14h6l-1 7 8-11h-6l1-7Z"/>') },
-    { key: 'business', label: 'Business Software', short: 'Business', blurb: 'Support, payments, booking and community', icon: icon('<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5h6v2M3 13h18"/>') },
+    { key: 'wordpress', label: 'WordPress Plugins', short: 'WordPress', blurb: 'Build, protect and grow WordPress sites' },
+    { key: 'seo', label: 'SEO Tools', short: 'SEO', blurb: 'Rank higher and track keywords' },
+    { key: 'marketing', label: 'Marketing Software', short: 'Marketing', blurb: 'Email, affiliates, chat and social proof' },
+    { key: 'hosting', label: 'Hosting & Domains', short: 'Hosting', blurb: 'VPS, dedicated and offshore servers' },
+    { key: 'proxy', label: 'Proxy & VPN', short: 'Proxy & VPN', blurb: 'Private proxies and online privacy' },
+    { key: 'productivity', label: 'Productivity Tools', short: 'Productivity', blurb: 'Automation, scheduling and AI tools' },
+    { key: 'business', label: 'Business Software', short: 'Business', blurb: 'Support, payments, booking and community' },
   ];
 
   // Homepage "Start here" paths: what a small online business is trying to get done.
@@ -64,23 +63,53 @@
   const visit = (post, label = 'Visit website', extra = '', cta = 'unknown') => post.hasLink
     ? `<a class="rv-btn ${extra}" href="${goUrl(post, cta)}" ${affAttrs(post, cta)} target="_blank" rel="sponsored nofollow noopener">${escapeHtml(label)} <span aria-hidden="true">&#8599;</span></a>` : '';
 
-  const hubCards = (posts) => HUBS.map((hub) => [hub, inHub(posts, hub.key).length]).filter(([, count]) => count).map(([hub, count]) => `
-    <a class="rv-hub" href="/best-software.html#${hub.key}">
-      <span class="rv-hub-icon">${hub.icon}</span>
-      <strong>${escapeHtml(hub.label)}</strong>
-      <span>${escapeHtml(hub.blurb)}</span>
-      <em>${count} review${count === 1 ? '' : 's'} &rarr;</em>
-    </a>`).join('');
+  const hubCards = (posts) => HUBS.map((hub) => [hub, inHub(posts, hub.key)]).filter(([, items]) => items.length).map(([hub, items]) => `
+    <a class="hub" href="/best-software.html#${hub.key}"><strong>${escapeHtml(hub.label)}</strong><span>${escapeHtml(hub.blurb)}</span><em>${items.length} review${items.length === 1 ? '' : 's'} &rarr;</em></a>`).join('');
 
-  const goalCards = (posts) => GOALS.map((goal) => [goal, inHub(posts, goal.hub).length]).filter(([, count]) => count).map(([goal, count]) => `
-    <a class="sign" href="/best-software.html#${goal.hub}">
-      <strong>${escapeHtml(goal.title)}</strong>
-      <span>${escapeHtml(goal.blurb)}</span>
-      <em>Compare ${count} tool${count === 1 ? '' : 's'} &rarr;</em>
-    </a>`).join('');
+  // One strip per goal, with the three best-rated tools for it.
+  const goalCards = (posts) => GOALS.map((goal) => {
+    const items = inHub(posts, goal.hub);
+    return items.length ? `
+    <a class="goal" href="/best-software.html#${goal.hub}"><strong>${escapeHtml(goal.title)}</strong><span>${escapeHtml(goal.blurb)}</span><ol>${items.slice(0, 3).map((post) => `<li>${mark(post, 'rv-logo rv-logo-sm')}<span>${escapeHtml(post.brand)}</span><b>${(Number(post.rating) || 0).toFixed(1)}</b></li>`).join('')}</ol><em>Compare ${items.length} tool${items.length === 1 ? '' : 's'} &rarr;</em></a>` : '';
+  }).join('');
 
-  // Homepage shelf: the best-rated products, tracked as product_card.
-  const topShelf = (posts, limit = 12) => shelf(topRated(posts).filter(isBox).slice(0, limit), 'product_card');
+  // Homepage wall: the best-rated products, tracked as product_card.
+  const topWall = (posts, limit = 12) => wall(topRated(posts).filter(isTool).slice(0, limit), 'product_card', 'wall-top');
+
+  // A grove: one tree per product, as tall as its score, always measured from 0 to 5.
+  // [width, height, logo centre] on a scale where a score of 5 is 330 high.
+  const CROWNS = [
+    [112, 232, 158, 'M56 0 88 74H74L102 146H86L112 218Q112 232 98 232H14Q0 232 0 218L26 146H10L38 74H24Z'],
+    [104, 108, 52, 'M52 0C82 0 104 24 104 54S82 108 52 108 0 84 0 54 22 0 52 0Z'],
+    [76, 214, 128, 'M38 0C62 34 76 84 76 132 76 184 60 214 38 214S0 184 0 132C0 84 14 34 38 0Z'],
+    [128, 112, 62, 'M64 0C84 0 98 14 100 32 118 36 128 52 128 72 128 96 112 112 90 112H38C16 112 0 96 0 72 0 52 10 36 28 32 30 14 44 0 64 0Z'],
+    [116, 206, 140, 'M50 8Q58-6 66 8L114 190Q118 206 102 206H14Q-2 206 2 190Z'],
+    [94, 160, 92, 'M47 0C52 22 94 52 94 102 94 136 74 160 47 160S0 136 0 102C0 52 42 22 47 0Z'],
+  ];
+  const TONES = ['#1b7a43', '#4aa757', '#0f633a', '#2f9152', '#136b3f', '#66b45c', '#23864a'];
+  // Shapes take turns; a short tree skips the ones taller than itself.
+  const shapeFor = (index, score) => {
+    let shape = index;
+    while (CROWNS[shape % CROWNS.length][1] > score * 66 - 24 && shape < index + CROWNS.length) shape += 1;
+    return CROWNS[shape % CROWNS.length];
+  };
+  const crown = ([w, h, , d], index) => {
+    return `<svg class="crown" viewBox="0 0 ${w} ${h}" aria-hidden="true" focusable="false"><path d="${d}" fill="${TONES[index % TONES.length]}"/><path d="${d}" fill="#04281b" opacity=".16" style="clip-path:inset(0 0 0 50%)"/></svg>`;
+  };
+  const grove = (items, className = '') => `<div class="grove-wrap ${className}"><ol class="grove" style="--n:${items.length}">${items.map((post, index) => {
+    const score = (Number(post.rating) || 0).toFixed(1);
+    const shape = shapeFor(index, Number(score));
+    return `<li style="--s:${score};--w:${shape[0]};--y:${shape[2]}"><a href="${reviewUrl(post)}">${crown(shape, index)}${mark(post)}<b>${score}</b><span class="tree-name">${escapeHtml(post.brand)}</span></a></li>`;
+  }).join('')}</ol></div>`;
+
+  // What the three promises look like in a real review (the top-rated one).
+  const exhibit = (posts, kind) => {
+    const post = topRated(posts).find((item) => (item.sources || []).length && (item.cons || []).length);
+    if (!post) return '';
+    const host = (url) => { try { return new URL(url).hostname.replace(/^www\./, ''); } catch { return ''; } };
+    if (kind === 'sources') return `<figure class="exhibit"><figcaption>From our <a href="${reviewUrl(post)}">${escapeHtml(post.brand)} review</a></figcaption><ul class="exhibit-sources">${post.sources.slice(0, 3).map((source) => `<li><b>${escapeHtml(host(source.url))}</b><span>${escapeHtml(source.label || '')}</span></li>`).join('')}</ul></figure>`;
+    return `<figure class="exhibit"><figcaption>From our <a href="${reviewUrl(post)}">${escapeHtml(post.brand)} review</a></figcaption><ul class="tile-points">${post.pros.slice(0, 1).map((item) => `<li class="is-pros">${escapeHtml(item)}</li>`).join('')}${post.cons.slice(0, 2).map((item) => `<li class="is-cons">${escapeHtml(item)}</li>`).join('')}</ul></figure>`;
+  };
 
   // Comparison table: rank, product, rating, price, key features, best for, CTA.
   const compareTable = (items, cta = 'comparison_table') => `
@@ -88,7 +117,7 @@
       <thead><tr><th>#</th><th>Product</th><th>Rating</th><th>Pricing</th><th>Key features</th><th>Best for</th><th><span class="rv-sr">Links</span></th></tr></thead>
       <tbody>${items.map((post, index) => `<tr>
         <td class="rv-rank" data-label="Rank">${index + 1}</td>
-        <td class="rv-prod-cell" data-label="Product"><div class="rv-prod">${logoMark(post, 'rv-logo rv-logo-sm') || ''}<span><a href="${reviewUrl(post)}">${escapeHtml(post.brand)}</a><small>${escapeHtml(post.category || '')}</small></span></div></td>
+        <td class="rv-prod-cell" data-label="Product"><div class="rv-prod">${mark(post, 'rv-logo rv-logo-sm')}<span><a href="${reviewUrl(post)}">${escapeHtml(post.brand)}</a><small>${escapeHtml(post.category || '')}</small></span></div></td>
         <td data-label="Rating">${stars(post.rating)}</td>
         <td data-label="Pricing">${escapeHtml(post.price || 'See website')}</td>
         <td data-label="Key features"><ul>${(post.pros || []).slice(0, 2).map((item) => `<li>${escapeHtml(item)}</li>`).join('')}</ul></td>
@@ -102,8 +131,8 @@
   const bestSections = (posts) => activeHubs(posts).map((hub) => {
     const items = inHub(posts, hub.key);
     return `<section class="rv-best" id="${hub.key}" aria-labelledby="h-${hub.key}">
-      <div class="rv-best-head"><span class="rv-hub-icon">${hub.icon}</span><div><h2 id="h-${hub.key}">Best ${escapeHtml(hub.label)} in ${new Date().getUTCFullYear()}</h2><p>${escapeHtml(hub.blurb)}. Ranked by our review score.</p></div></div>
-      ${items.length > 3 ? `<div class="podium">${items.slice(0, 3).map((post) => box(post, 'comparison_table')).join('')}</div>` : ''}
+      <div class="rv-best-head"><h2 id="h-${hub.key}">Best ${escapeHtml(hub.label)} in ${new Date().getUTCFullYear()}</h2><p>${escapeHtml(hub.blurb)}. Ranked by our review score.</p></div>
+      ${items.length > 2 ? grove(items) : ''}
       ${compareTable(items)}
     </section>`;
   }).join('');
@@ -117,12 +146,12 @@
     const alternatives = alternativesFor(post, posts);
     if (!alternatives.length) return '';
     return `<section class="rv-alt" id="alt-${escapeHtml(post.slug)}" data-search="${escapeHtml([post.brand, post.category, ...alternatives.map((item) => item.brand)].join(' ').toLowerCase())}">
-      <div class="rv-alt-head">${boxLogo(post, 'rv-logo rv-logo-sm')}<h2>${escapeHtml(post.brand)} alternatives</h2><a class="rv-read" href="${reviewUrl(post)}">Read ${escapeHtml(post.brand)} review &rarr;</a></div>
-      <div class="rv-alt-list">${alternatives.map((item) => `<a class="rv-alt-item" href="${reviewUrl(item)}">${boxLogo(item, 'rv-logo rv-logo-sm')}<span><b>${escapeHtml(item.brand)}</b><small>${escapeHtml(bestForOf(item))}</small></span>${stars(item.rating)}</a>`).join('')}</div>
+      <div class="rv-alt-head">${mark(post, 'rv-logo rv-logo-sm')}<h2>${escapeHtml(post.brand)} alternatives</h2><a class="rv-read" href="${reviewUrl(post)}">Read ${escapeHtml(post.brand)} review &rarr;</a></div>
+      <div class="rv-alt-list">${alternatives.map((item) => `<a class="rv-alt-item" href="${reviewUrl(item)}">${mark(item, 'rv-logo rv-logo-sm')}<span><b>${escapeHtml(item.brand)}</b><small>${escapeHtml(bestForOf(item))}</small></span>${stars(item.rating)}</a>`).join('')}</div>
     </section>`;
   }).join('');
 
-  const guideCards = (posts) => mags(posts.filter(isGuide));
+  const guideCards = (posts) => wall(posts.filter(isGuide));
 
-  return { HUBS, hubsOf, bestForOf, products, topRated, inHub, hubCards, goalCards, topShelf, compareTable, bestSections, alternativesFor, alternativesDirectory, guideCards, isGuide };
+  return { HUBS, hubsOf, bestForOf, products, topRated, inHub, hubCards, goalCards, topWall, grove, exhibit, compareTable, bestSections, alternativesFor, alternativesDirectory, guideCards, isGuide };
 });

@@ -7,81 +7,94 @@
     <!--@head-->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Bowlby+One&amp;family=Figtree:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="/market.css?v=1" />
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&amp;display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/scorewood.css?v=1" />
   </head>
-  <body class="rv-page">
+  <body class="rv-page at-wild">
     <!--@header:home-->
 
     <main id="main">
-      <!-- Hero: who this is for and what they get -->
-      <section class="rv-hero rv-hero-home">
-        <div class="container home-grid"><div>
-          <span class="rv-kicker">FOR SMALL ONLINE BUSINESSES</span>
-          <h1>Pick the right software <span>for your online business.</span></h1>
-          <p class="rv-lead">Not sure which WordPress plugin, hosting plan or marketing tool to buy? We show what each one does, what it costs and who it suits, so you can choose faster and pay a fair price.</p>
-          <form class="rv-search" action="/blog.html" role="search">
-            <label class="rv-sr" for="home-search">Search reviews</label>
-            <input id="home-search" type="search" name="q" placeholder="Search a tool or a need, e.g. FluentCRM, backup, VPS..." />
-            <button type="submit">Search</button>
-          </form>
-          <ul class="rv-trust" aria-label="Why readers trust us">
-            <li><b><!--@count--></b> products reviewed</li>
-            <li><b>Sources</b> cited in every review</li>
-            <li><b>$0</b> extra cost to you</li>
-          </ul>
+      <!-- Hero: a wood in which every tree is a reviewed product, as tall as its score -->
+      <section class="wild">
+        <div class="ground"><div class="container ground-in">
+          <h1>Pick the right <br>software for your <br>online business.</h1>
+          <div class="ground-side">
+            <p class="rv-lead">Not sure which WordPress plugin, hosting plan or marketing tool to buy? We show what each one does, what it costs and who it suits, so you can choose faster and pay a fair price.</p>
+            <form class="rv-search" action="/blog.html" role="search">
+              <label class="rv-sr" for="home-search">Search reviews</label>
+              <input id="home-search" type="search" name="q" placeholder="Search a tool or a need, e.g. FluentCRM, backup, VPS..." />
+              <button type="submit">Search</button>
+            </form>
+            <ul class="rv-trust" aria-label="Why readers trust us">
+              <li><b><!--@count--></b> products reviewed</li>
+              <li><b>Sources</b> cited in every review</li>
+              <li><b>$0</b> extra cost to you</li>
+            </ul>
           </div>
-          <!--@home-pack-->
-        </div>
+          <div class="ground-row"><p>Each tree is a product we reviewed. The taller the tree, the higher its score.</p><button class="day-toggle" type="button" hidden><i aria-hidden="true"></i><span>Turn off the light</span></button></div>
+        </div></div>
+        <div class="scene"><i class="sun" aria-hidden="true"></i><i class="far" aria-hidden="true"></i><!--@wild--></div>
       </section>
+      <script>
+        // The night covers the wood and shows only eyes. Skipped when the visitor prefers less motion.
+        (() => {
+          if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+          const wild = document.querySelector('.wild');
+          const night = document.createElement('div');
+          night.className = 'night';
+          night.setAttribute('aria-hidden', 'true');
+          const eyes = document.createElement('div');
+          eyes.className = 'scene';
+          eyes.innerHTML = '<i class="stars"></i>';
+          wild.querySelectorAll('.crew').forEach((crew) => { eyes.append(crew.cloneNode(true)); });
+          night.append(eyes);
+          wild.append(night);
+          document.body.classList.add('is-night');
+        })();
+      </script>
 
-      <!-- Start here: one path per goal -->
-      <section class="rv-section">
-        <div class="container">
-          <div class="rv-section-head"><div><span class="rv-kicker">START HERE</span><h2>What do you need to do?</h2></div><a class="rv-link" href="/best-software.html">All categories &rarr;</a></div>
-          <div class="signs"><!--@home-goals--></div>
-        </div>
+      <!-- Start here: one strip per goal -->
+      <section class="rv-section flush">
+        <div class="container rv-section-head"><div><span class="rv-kicker">Start here</span><h2>What do you need to do?</h2></div><a class="rv-link" href="/best-software.html">All categories &rarr;</a></div>
+        <div class="goals"><!--@home-goals--></div>
       </section>
 
       <!-- Top picks -->
-      <section class="rv-section rv-band">
-        <div class="container">
-          <div class="rv-section-head"><div><span class="rv-kicker">TOP RATED</span><h2>Our top picks right now</h2></div><a class="rv-link" href="/blog.html?sort=rating">See all reviews &rarr;</a></div>
-          <!--@home-featured-->
-        </div>
+      <section class="rv-section flush">
+        <div class="container rv-section-head"><div><span class="rv-kicker">Top rated</span><h2>Our top picks right now</h2></div><a class="rv-link" href="/blog.html?sort=rating">See all reviews &rarr;</a></div>
+        <!--@home-featured-->
       </section>
 
       <!-- How we review -->
-      <section class="rv-section rv-how" id="how-we-review">
-        <div class="container">
-          <div class="rv-section-head"><div><span class="rv-kicker">HOW WE REVIEW</span><h2>Why you can trust our recommendations</h2></div><a class="rv-link" href="/methodology.html">Full methodology &rarr;</a></div>
-          <div class="rv-trust-grid">
-            <article><b>01</b><h3>Research you can check</h3><p>We read official docs and live pricing, then cross-check claims against user reviews on Trustpilot, G2, Capterra and WordPress.org. Every review lists its sources.</p></article>
-            <article><b>02</b><h3>Straight answers</h3><p>Each review covers what the tool does, what it costs, who it suits and where it falls short, with a score out of 5. <a href="/methodology.html#scores">What scores mean</a>.</p></article>
-            <article><b>03</b><h3>Open about money</h3><p>Some links earn us a commission at no extra cost to you. Commissions never decide a rating. <a href="/affiliate-disclosure.html">Affiliate disclosure</a>.</p></article>
-          </div>
-        </div>
+      <section class="rv-section flush" id="how-we-review">
+        <div class="container rv-section-head"><div><span class="rv-kicker">How we review</span><h2>Why you can trust our recommendations</h2></div><a class="rv-link" href="/methodology.html">Full methodology &rarr;</a></div>
+        <div class="promises"><div class="container">
+          <article><h3>Research you can check</h3><p>We read official docs and live pricing, then cross-check claims against user reviews on Trustpilot, G2, Capterra and WordPress.org. Every review lists its sources.</p><!--@exhibit:sources--></article>
+          <article><h3>Straight answers</h3><p>Each review covers what the tool does, what it costs, who it suits and where it falls short, with a score out of 5. <a href="/methodology.html#scores">What scores mean</a>.</p><!--@exhibit:points--></article>
+          <article><h3>Open about money</h3><p>Some links earn us a commission at no extra cost to you. Commissions never decide a rating. <a href="/affiliate-disclosure.html">Affiliate disclosure</a>.</p><figure class="exhibit"><figcaption>From our <a href="/editorial-policy.html">editorial policy</a></figcaption><ul class="tile-points"><li class="is-pros">Ratings are editorial decisions.</li><li class="is-pros">We publish weaknesses.</li><li class="is-pros">We cover products we don't earn from when they are relevant.</li></ul></figure></article>
+        </div></div>
       </section>
 
       <!-- Newsletter -->
-      <section class="rv-section">
-        <div class="container">
-          <div class="rv-newsletter">
-            <div><span class="rv-kicker">NEWSLETTER</span><h2>Get Smarter Software Recommendations.</h2><p>New reviews, comparisons and verified deals, once a month.</p></div>
-            <form id="newsletter-form" class="rv-newsletter-form">
-              <label class="rv-sr" for="newsletter-email">Email address</label>
-              <input id="newsletter-email" type="email" name="email" placeholder="you@example.com" required autocomplete="email" />
-              <button type="submit" class="rv-btn">Subscribe</button>
-              <p class="rv-privacy-note">We only use your email to send the newsletter. Unsubscribe any time. <a href="/privacy.html">Privacy policy</a>.</p>
-              <p class="rv-form-note" id="newsletter-note" role="status"></p>
-            </form>
-          </div>
+      <section class="rv-newsletter">
+        <div class="container"><div>
+          <span class="rv-kicker">Newsletter</span>
+          <h2>Get Smarter Software Recommendations.</h2>
+          <p>New reviews, comparisons and verified deals, once a month.</p>
+          <form id="newsletter-form">
+            <label class="rv-sr" for="newsletter-email">Email address</label>
+            <input id="newsletter-email" type="email" name="email" placeholder="you@example.com" required autocomplete="email" />
+            <button type="submit" class="rv-btn">Subscribe</button>
+            <p class="rv-privacy-note">We only use your email to send the newsletter. Unsubscribe any time. <a href="/privacy.html">Privacy policy</a>.</p>
+            <p class="rv-form-note" id="newsletter-note" role="status"></p>
+          </form></div>
+          <!--@animal:barnowl-->
         </div>
       </section>
     </main>
 
     <!--@footer-->
 
-    <script src="/home.js?v=3"></script>
+    <script src="/home.js?v=4"></script>
   </body>
 </html>

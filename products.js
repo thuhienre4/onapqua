@@ -1,6 +1,6 @@
 // Product directory: every reviewed product plus any stores added in admin.
 document.addEventListener('DOMContentLoaded', async () => {
-  const { escapeHtml, stars, reviewUrl, goUrl, fetchPosts } = window.Reviews;
+  const { escapeHtml, mark, reviewUrl, goUrl, fetchPosts } = window.Reviews;
   const getJson = (url) => fetch(url, { signal: AbortSignal.timeout(8000) }).then((response) => response.ok ? response.json() : []).catch(() => []);
   const [posts, stores] = await Promise.all([fetchPosts(), getJson('/api/stores')]);
   const grid = document.querySelector('#product-grid');
@@ -26,11 +26,12 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (!products.length) { grid.innerHTML = '<div class="rv-empty"><h3>No products yet</h3><p>Products will appear here as we publish reviews.</p></div>'; return; }
     grid.innerHTML = matches.length ? matches.map((item) => `
       <article class="rv-dir-item">
-        <div class="rv-dir-mark" aria-hidden="true">${item.logo ? `<img src="${escapeHtml(item.logo)}" alt="" width="40" height="40" loading="lazy">` : escapeHtml(item.name.charAt(0).toUpperCase())}</div>
+        ${mark({ brand: item.name, logo: item.logo })}
         <div class="rv-dir-main">
-          <div class="rv-meta"><h2>${escapeHtml(item.name)}</h2><span class="rv-chip">${escapeHtml(item.category || 'Other')}</span>${stars(item.rating)}</div>
+          <h2>${escapeHtml(item.name)}</h2><small>${escapeHtml(item.category || 'Other')}</small>
           <p>${escapeHtml(item.summary)}</p>
         </div>
+        ${item.rating ? `<span class="rv-dir-score" role="img" aria-label="Rated ${Number(item.rating)} out of 5">${Number(item.rating).toFixed(1)}</span>` : '<span></span>'}
         <div class="rv-dir-actions">
           ${item.review ? `<a class="rv-btn rv-btn-ghost" href="${item.review}">Read review</a>` : ''}
           ${item.visit ? `<a class="rv-btn" href="${escapeHtml(item.visit)}" target="_blank" rel="sponsored nofollow noopener">${escapeHtml(item.cta)} &#8599;</a>` : ''}
