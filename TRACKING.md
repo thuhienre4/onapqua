@@ -1,4 +1,4 @@
-# onapqua. affiliate tracking
+# Plain Tool Reviews affiliate tracking
 
 How affiliate clicks, conversions and commissions are measured. The site is a Node.js
 app (not WordPress), so tracking is built into the server instead of a plugin.
@@ -18,7 +18,7 @@ Data lives in `DATA_DIR` (Railway volume `/data`): `links.json`, `clicks.jsonl`,
 
 ## Affiliate links
 
-- Public URL: `https://www.onapqua.com/go/<slug>/?c=<cta_position>`.
+- Public URL: `https://www.plaintoolreviews.com/go/<slug>/?c=<cta_position>`.
 - Destinations are stored only on the server; the redirect never reads a destination from
   the query string (no open redirect). Destinations must be public `http(s)` URLs.
 - Existing parameters in the affiliate URL are preserved.
@@ -55,7 +55,7 @@ retention period (default 400 days) are deleted on start.
 A click is never treated as a sale. Conversions come only from:
 
 1. **Postbacks / webhooks:** `GET` or `POST` (JSON or form) to
-   `https://www.onapqua.com/api/postback/<network>?token=<postback token>`.
+   `https://www.plaintoolreviews.com/api/postback/<network>?token=<postback token>`.
    Fields: `tx` (transaction ID, required), `clickId`, `commission`, `amount`,
    `currency`, `status`, `linkId`, `merchant`, `product`, `date`. Ready-made templates for
    Impact, Awin, CJ, ShareASale, PartnerStack and direct programs are shown in
@@ -100,7 +100,7 @@ and mark `affiliate_click` and `affiliate_conversion` as key events.
 ## UTM parameters
 
 Optional (Settings → "Append UTM parameters", off by default):
-`utm_source=onapqua&utm_medium=affiliate&utm_campaign=product_review&utm_content=<cta>`.
+`utm_source=plaintoolreviews&utm_medium=affiliate&utm_campaign=product_review&utm_content=<cta>`.
 Skipped when the destination already has `utm_source`. Test a link after enabling, since
 some programs reject unknown parameters.
 

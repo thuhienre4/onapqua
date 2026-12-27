@@ -30,7 +30,7 @@ test('every public page renders with the new name, a canonical URL and no leftov
     assert.equal((html.match(/<h1[ >]/g) || []).length, 1, `${pathname} has one h1`);
     assert.ok(!html.includes('<!--@'), `${pathname} has no empty placeholder`);
     assert.ok(!/undefined|\[object Object\]/.test(html.replace(/<script[\s\S]*?<\/script>/g, '')), `${pathname} has no broken value`);
-    assert.ok(!/onapqua\.(?!com)/i.test(html), `${pathname} uses the new name`);
+    assert.ok(!/scorewood|onapqua/i.test(html), `${pathname} uses the new name`);
   }
 });
 

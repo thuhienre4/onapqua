@@ -33,7 +33,7 @@ function create({ dataDir, readArray, writeArray, safeUrl, text }) {
   };
   const defaults = () => ({
     trackingEnabled: true, ga4Id: '', ga4ApiSecret: '', postbackToken: crypto.randomBytes(18).toString('base64url'),
-    appendUtm: false, utmSource: 'onapqua', utmMedium: 'affiliate', currency: 'USD', retentionDays: 400, dedupSeconds: 30,
+    appendUtm: false, utmSource: 'plaintoolreviews', utmMedium: 'affiliate', currency: 'USD', retentionDays: 400, dedupSeconds: 30,
   });
 
   let settings = (() => { try { return { ...defaults(), ...JSON.parse(fs.readFileSync(files.settings, 'utf8')) }; } catch { return defaults(); } })();
@@ -168,7 +168,7 @@ function create({ dataDir, readArray, writeArray, safeUrl, text }) {
       const target = new URL(link.destination);
       if (link.subIdParam && !target.searchParams.has(link.subIdParam)) target.searchParams.set(link.subIdParam, clickId);
       if (settings.appendUtm && !target.searchParams.has('utm_source')) {
-        target.searchParams.set('utm_source', settings.utmSource || 'onapqua');
+        target.searchParams.set('utm_source', settings.utmSource || 'plaintoolreviews');
         target.searchParams.set('utm_medium', settings.utmMedium || 'affiliate');
         target.searchParams.set('utm_campaign', articleId ? 'product_review' : 'site');
         target.searchParams.set('utm_content', cta);
@@ -375,7 +375,7 @@ function create({ dataDir, readArray, writeArray, safeUrl, text }) {
       if (payload.ga4ApiSecret) next.ga4ApiSecret = text(payload.ga4ApiSecret, 80);
       if (payload.clearApiSecret === true) next.ga4ApiSecret = '';
       if (payload.appendUtm !== undefined) next.appendUtm = payload.appendUtm === true;
-      if (payload.utmSource !== undefined) next.utmSource = slugify(payload.utmSource) || 'onapqua';
+      if (payload.utmSource !== undefined) next.utmSource = slugify(payload.utmSource) || 'plaintoolreviews';
       if (payload.utmMedium !== undefined) next.utmMedium = slugify(payload.utmMedium) || 'affiliate';
       if (payload.currency !== undefined) next.currency = (text(payload.currency, 3) || 'USD').toUpperCase();
       if (payload.retentionDays !== undefined) next.retentionDays = Math.min(1095, Math.max(30, Number(payload.retentionDays) || 400));

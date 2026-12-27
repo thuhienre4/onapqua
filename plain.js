@@ -1,4 +1,4 @@
-// Scorewood interactions: eyes that follow the pointer, the night on the home page and the compare list.
+// Plain Tool Reviews interactions: eyes that follow the pointer, the night on the home page and the compare list.
 (() => {
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
   const french = document.documentElement.lang === 'fr';
@@ -85,7 +85,7 @@
   }
 
   // Compare list: up to three products, kept in this tab only.
-  const KEY = 'scorewood-compare';
+  const KEY = 'plaintool-compare';
   let list = [];
   try { list = JSON.parse(sessionStorage.getItem(KEY)) || []; } catch { /* storage may be blocked */ }
   if (!Array.isArray(list)) list = [];

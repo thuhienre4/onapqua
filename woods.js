@@ -62,6 +62,6 @@ const lurking = (n) => `<svg class="lurk" viewBox="0 0 80 40" aria-hidden="true"
 
 // The name: the double o is a pair of watchful eyes.
 const watcher = '<svg viewBox="0 0 20 20" focusable="false"><circle cx="10" cy="10" r="10" fill="currentColor"/><circle cx="10" cy="10" r="7.6" fill="#ffd23d"/><g class="pu" data-e="10,10,3"><circle cx="10" cy="10" r="4" fill="#0b1f19"/><circle cx="11.4" cy="8.6" r="1.3" fill="#fff"/></g></svg>';
-const wordmark = () => `<span class="wm" aria-hidden="true">Scorew${watcher}${watcher}d</span>`;
+const wordmark = () => `<span class="wm" aria-hidden="true">Plain T${watcher}${watcher}l Reviews</span>`;
 
 module.exports = { draw, lurking, wordmark };

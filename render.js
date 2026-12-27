@@ -5,7 +5,7 @@ const Catalog = require('./catalog.js');
 const Woods = require('./woods.js');
 
 const { escapeHtml } = Reviews;
-const siteName = 'Scorewood';
+const siteName = 'Plain Tool Reviews';
 const tagline = 'Software reviews for small online businesses';
 const defaultDescription = 'Honest, research-based reviews of WordPress plugins, hosting and marketing tools for small online businesses, with clear pricing, pros, cons and who each one suits.';
 
@@ -61,7 +61,7 @@ function header(active, lang = 'en') {
   const fr = lang === 'fr';
   return `<a class="skip-link" href="#main">${fr ? 'Aller au contenu' : 'Skip to content'}</a>
   <header class="site-header"><div class="container header-inner">
-    <a class="brand-logo" href="${fr ? '/fr/' : '/'}" aria-label="Scorewood ${fr ? 'accueil' : 'home'}">${Woods.wordmark()}</a>
+    <a class="brand-logo" href="${fr ? '/fr/' : '/'}" aria-label="Plain Tool Reviews ${fr ? 'accueil' : 'home'}">${Woods.wordmark()}</a>
     <nav class="main-nav" id="main-nav" aria-label="${fr ? 'Navigation principale' : 'Main navigation'}">${fr ? `<a class="active" aria-current="page" href="/fr/">Accueil FR</a>${nav.map(([key, href]) => `<a href="${href}" hreflang="en">${escapeHtml(navFr[key])}</a>`).join('')}` : nav.map(([key, href, label]) => `<a${key === active ? ' class="active" aria-current="page"' : ''} href="${href}">${escapeHtml(label)}</a>`).join('')}</nav>
     <div class="header-tools">
       <button class="icon-btn" type="button" data-search-toggle aria-expanded="false" aria-controls="site-search" aria-label="Search">${searchIcon}</button>
@@ -80,32 +80,32 @@ function footer(lang = 'en') {
   return `<footer class="site-footer">
     ${thicket()}
     <div class="container site-footer-grid">
-      <div class="site-footer-brand"><a href="/" aria-label="Scorewood home">${Woods.wordmark()}</a><p>${tagline}: what each tool does, what it costs and who it suits.</p><small>Independent reviews &middot; Updated regularly</small></div>
+      <div class="site-footer-brand"><a href="/" aria-label="Plain Tool Reviews home">${Woods.wordmark()}</a><p>${tagline}: what each tool does, what it costs and who it suits.</p><small>Independent reviews &middot; Updated regularly</small></div>
       <nav class="site-footer-column" aria-label="Explore"><h2>Explore</h2><a href="/blog.html">All reviews</a><a href="/best-software.html">Best software</a><a href="/comparisons.html">Comparisons</a><a href="/alternatives.html">Alternatives</a><a href="/coupons.html">Deals &amp; coupons</a><a href="/products.html">Product directory</a><a href="/fr/" hreflang="fr" lang="fr">En fran\u00e7ais</a></nav>
-      <nav class="site-footer-column" aria-label="Company"><h2>Company</h2><a href="/about.html">About Scorewood</a><a href="/editorial-policy.html">Editorial policy</a><a href="/methodology.html">Review methodology</a><a href="mailto:hello@onapqua.com">Contact</a></nav>
+      <nav class="site-footer-column" aria-label="Company"><h2>Company</h2><a href="/about.html">About Plain Tool Reviews</a><a href="/editorial-policy.html">Editorial policy</a><a href="/methodology.html">Review methodology</a><a href="mailto:hello@plaintoolreviews.com">Contact</a></nav>
       <nav class="site-footer-column" aria-label="Legal"><h2>Legal</h2><a href="/affiliate-disclosure.html">Affiliate disclosure</a><a href="/privacy.html">Privacy policy</a><a href="/terms.html">Terms of service</a><a href="/sitemap.html">Sitemap</a><a href="#cookie-settings" data-cookie-settings>Cookie settings</a></nav>
     </div>
-    <div class="container site-footer-bottom"><span>&copy; ${new Date().getUTCFullYear()} Scorewood. All rights reserved.</span><span>Some links are affiliate links. We may earn a commission at no extra cost to you.</span></div>
+    <div class="container site-footer-bottom"><span>&copy; ${new Date().getUTCFullYear()} Plain Tool Reviews. All rights reserved.</span><span>Some links are affiliate links. We may earn a commission at no extra cost to you.</span></div>
   </footer>
   <script>window.OQ_CONFIG = ${JSON.stringify(publicConfig()).replace(/</g, '\\u003c')};</script>
   <script src="/site.js?v=4" defer></script>
-  <script src="/scorewood.js?v=1" defer></script>`;
+  <script src="/plain.js?v=1" defer></script>`;
 }
 
 function footerFr() {
   return `<footer class="site-footer">
     ${thicket()}
     <div class="container site-footer-grid">
-      <div class="site-footer-brand"><a href="/fr/" aria-label="Scorewood accueil">${Woods.wordmark()}</a><p>Tests et guides de logiciels pour ind\u00e9pendants et petites entreprises : ce que fait chaque outil, ce qu\u2019il co\u00fbte et \u00e0 qui il convient.</p><small>Par ${author.name} &middot; Mis \u00e0 jour r\u00e9guli\u00e8rement</small></div>
+      <div class="site-footer-brand"><a href="/fr/" aria-label="Plain Tool Reviews accueil">${Woods.wordmark()}</a><p>Tests et guides de logiciels pour ind\u00e9pendants et petites entreprises : ce que fait chaque outil, ce qu\u2019il co\u00fbte et \u00e0 qui il convient.</p><small>Par ${author.name} &middot; Mis \u00e0 jour r\u00e9guli\u00e8rement</small></div>
       <nav class="site-footer-column" aria-label="En fran\u00e7ais"><h2>En fran\u00e7ais</h2><a href="/fr/">Tous les articles</a><a href="/review/indy-gratuit">Indy gratuit</a><a href="/review/indy-avis">Avis Indy</a><a href="/review/indy-compte-pro">Compte pro Indy</a><a href="/review/indy-vs-tiime">Indy ou Tiime</a><a href="/review/facturation-electronique-2026-auto-entrepreneur">Facturation \u00e9lectronique 2026</a></nav>
-      <nav class="site-footer-column" aria-label="Le site"><h2>Le site (en anglais)</h2><a href="/" hreflang="en">Accueil</a><a href="/about.html" hreflang="en">\u00c0 propos</a><a href="/editorial-policy.html" hreflang="en">Politique \u00e9ditoriale</a><a href="/methodology.html" hreflang="en">M\u00e9thode de notation</a><a href="mailto:hello@onapqua.com">Contact : hello@onapqua.com</a></nav>
+      <nav class="site-footer-column" aria-label="Le site"><h2>Le site (en anglais)</h2><a href="/" hreflang="en">Accueil</a><a href="/about.html" hreflang="en">\u00c0 propos</a><a href="/editorial-policy.html" hreflang="en">Politique \u00e9ditoriale</a><a href="/methodology.html" hreflang="en">M\u00e9thode de notation</a><a href="mailto:hello@plaintoolreviews.com">Contact : hello@plaintoolreviews.com</a></nav>
       <nav class="site-footer-column" aria-label="Mentions"><h2>Mentions</h2><a href="/affiliate-disclosure.html" hreflang="en">Liens d\u2019affiliation</a><a href="/privacy.html" hreflang="en">Confidentialit\u00e9</a><a href="/terms.html" hreflang="en">Conditions d\u2019utilisation</a><a href="#cookie-settings" data-cookie-settings>Cookies</a></nav>
     </div>
-    <div class="container site-footer-bottom"><span>&copy; ${new Date().getUTCFullYear()} Scorewood. Tous droits r\u00e9serv\u00e9s.</span><span>Certains liens sont des liens d\u2019affiliation : nous pouvons toucher une commission, sans surco\u00fbt pour vous.</span></div>
+    <div class="container site-footer-bottom"><span>&copy; ${new Date().getUTCFullYear()} Plain Tool Reviews. Tous droits r\u00e9serv\u00e9s.</span><span>Certains liens sont des liens d\u2019affiliation : nous pouvons toucher une commission, sans surco\u00fbt pour vous.</span></div>
   </footer>
   <script>window.OQ_CONFIG = ${JSON.stringify(publicConfig()).replace(/</g, '\\u003c')};</script>
   <script src="/site.js?v=4" defer></script>
-  <script src="/scorewood.js?v=1" defer></script>`;
+  <script src="/plain.js?v=1" defer></script>`;
 }
 
 function jsonLd(value) {
@@ -134,22 +134,22 @@ function head({ siteUrl, path, title, description, image, type = 'website', extr
 }
 
 const pages = {
-  '/fr/index.html': { title: 'Logiciels pour auto-entrepreneurs : tests et guides | Scorewood', description: 'Avis Indy, comparatif Indy ou Tiime et guide de la facturation \u00e9lectronique 2026 pour les auto-entrepreneurs, avec prix officiels et sources.' },
-  '/index.html': { title: 'Scorewood | Software Reviews for Small Online Businesses', description: defaultDescription },
-  '/blog.html': { title: 'All Reviews | Scorewood', description: 'Browse every Scorewood review by category, with ratings, pros, cons and where to buy.' },
-  '/about.html': { title: 'About Scorewood & How We Review', description: 'Who we are, how we research and score products, and how Scorewood is funded.' },
-  '/privacy.html': { title: 'Privacy Policy | Scorewood', description: 'How Scorewood handles information when you visit the site.' },
-  '/terms.html': { title: 'Terms of Use | Scorewood', description: 'The terms that apply when you use Scorewood' },
-  '/products.html': { title: 'Product Directory | Scorewood', description: 'Every product we review, with our score and a direct link to the official site.' },
-  '/coupons.html': { title: 'Coupons & Deals | Scorewood', description: 'Promo codes and deals for the hosting, WordPress and AI tools we review.' },
-  '/best-software.html': { title: 'Best Software 2026: Top-Rated Tools by Category | Scorewood', description: 'The best WordPress plugins, hosting, marketing, productivity and business software, ranked by our review scores with pricing and key features.' },
-  '/comparisons.html': { title: 'Software Comparisons: Compare Tools Side by Side | Scorewood', description: 'Compare software side by side: ratings, pricing, pros, cons and best use cases, plus in-depth comparison guides.' },
-  '/alternatives.html': { title: 'Software Alternatives: Find a Better Fit | Scorewood', description: 'Top-rated alternatives to popular software, hosting and WordPress plugins, based on our reviews.' },
-  '/editorial-policy.html': { title: 'Editorial Policy | Scorewood', description: 'How Scorewood keeps reviews independent, accurate and up to date.' },
-  '/methodology.html': { title: 'Review Methodology | Scorewood', description: 'How Scorewood researches, scores and updates software reviews.' },
-  '/sitemap.html': { title: 'Sitemap | Scorewood', description: 'Every page and review on Scorewood' },
-  '/404.html': { title: 'Page not found | Scorewood', description: defaultDescription },
-  '/affiliate-disclosure.html': { title: 'Affiliate Disclosure | Scorewood', description: 'How affiliate links work on Scorewood and how they affect (and do not affect) our reviews.' },
+  '/fr/index.html': { title: 'Logiciels pour auto-entrepreneurs : tests et guides | Plain Tool Reviews', description: 'Avis Indy, comparatif Indy ou Tiime et guide de la facturation \u00e9lectronique 2026 pour les auto-entrepreneurs, avec prix officiels et sources.' },
+  '/index.html': { title: 'Plain Tool Reviews | Software Reviews for Small Online Businesses', description: defaultDescription },
+  '/blog.html': { title: 'All Reviews | Plain Tool Reviews', description: 'Browse every review by category, with ratings, pros, cons and where to buy.' },
+  '/about.html': { title: 'About Plain Tool Reviews & How We Review', description: 'Who we are, how we research and score products, and how Plain Tool Reviews is funded.' },
+  '/privacy.html': { title: 'Privacy Policy | Plain Tool Reviews', description: 'How Plain Tool Reviews handles information when you visit the site.' },
+  '/terms.html': { title: 'Terms of Use | Plain Tool Reviews', description: 'The terms that apply when you use Plain Tool Reviews' },
+  '/products.html': { title: 'Product Directory | Plain Tool Reviews', description: 'Every product we review, with our score and a direct link to the official site.' },
+  '/coupons.html': { title: 'Coupons & Deals | Plain Tool Reviews', description: 'Promo codes and deals for the hosting, WordPress and AI tools we review.' },
+  '/best-software.html': { title: 'Best Software 2026: Top-Rated Tools by Category | Plain Tool Reviews', description: 'The best WordPress plugins, hosting, marketing, productivity and business software, ranked by our review scores with pricing and key features.' },
+  '/comparisons.html': { title: 'Software Comparisons: Compare Tools Side by Side | Plain Tool Reviews', description: 'Compare software side by side: ratings, pricing, pros, cons and best use cases, plus in-depth comparison guides.' },
+  '/alternatives.html': { title: 'Software Alternatives: Find a Better Fit | Plain Tool Reviews', description: 'Top-rated alternatives to popular software, hosting and WordPress plugins, based on our reviews.' },
+  '/editorial-policy.html': { title: 'Editorial Policy | Plain Tool Reviews', description: 'How Plain Tool Reviews keeps reviews independent, accurate and up to date.' },
+  '/methodology.html': { title: 'Review Methodology | Plain Tool Reviews', description: 'How Plain Tool Reviews researches, scores and updates software reviews.' },
+  '/sitemap.html': { title: 'Sitemap | Plain Tool Reviews', description: 'Every page and review on Plain Tool Reviews' },
+  '/404.html': { title: 'Page not found | Plain Tool Reviews', description: defaultDescription },
+  '/affiliate-disclosure.html': { title: 'Affiliate Disclosure | Plain Tool Reviews', description: 'How affiliate links work on Plain Tool Reviews and how they affect (and do not affect) our reviews.' },
 };
 
 function siteSchema(siteUrl) {
@@ -171,7 +171,7 @@ const newestFirst = (posts) => [...posts].sort((a, b) => new Date(b.publishedAt)
 
 // Server-rendered sections, so search engines see real content and links instead of a loading message.
 const sitemapList = (posts) => {
-  const links = [['/', 'Home'], ['/blog.html', 'All reviews'], ['/best-software.html', 'Best software'], ['/comparisons.html', 'Comparisons'], ['/alternatives.html', 'Alternatives'], ['/coupons.html', 'Deals & coupons'], ['/products.html', 'Product directory'], ['/fr/', 'En fran\u00e7ais (French articles)'], ['/about.html', 'About Scorewood'], ['/editorial-policy.html', 'Editorial policy'], ['/methodology.html', 'Review methodology'], ['/affiliate-disclosure.html', 'Affiliate disclosure'], ['/privacy.html', 'Privacy policy'], ['/terms.html', 'Terms of service']];
+  const links = [['/', 'Home'], ['/blog.html', 'All reviews'], ['/best-software.html', 'Best software'], ['/comparisons.html', 'Comparisons'], ['/alternatives.html', 'Alternatives'], ['/coupons.html', 'Deals & coupons'], ['/products.html', 'Product directory'], ['/fr/', 'En fran\u00e7ais (French articles)'], ['/about.html', 'About Plain Tool Reviews'], ['/editorial-policy.html', 'Editorial policy'], ['/methodology.html', 'Review methodology'], ['/affiliate-disclosure.html', 'Affiliate disclosure'], ['/privacy.html', 'Privacy policy'], ['/terms.html', 'Terms of service']];
   const item = ([href, label]) => `<li><a href="${escapeHtml(href)}">${escapeHtml(label)}</a></li>`;
   return `<h2>Pages</h2><ul>${links.map(item).join('')}</ul><h2>Reviews &amp; guides</h2><ul>${newestFirst(posts).map((post) => item([Reviews.reviewUrl(post), post.title])).join('')}</ul>`;
 };
@@ -222,7 +222,7 @@ const coversOf = (post) => {
 function renderReview(html, { siteUrl, post, posts = [] }) {
   if (!post) {
     return html
-      .replace('<!--@head-->', head({ siteUrl, path: '/blog.html', title: 'Review not found | Scorewood', description: defaultDescription, extra: '<meta name="robots" content="noindex" />' }))
+      .replace('<!--@head-->', head({ siteUrl, path: '/blog.html', title: 'Review not found | Plain Tool Reviews', description: defaultDescription, extra: '<meta name="robots" content="noindex" />' }))
       .replace(/<!--@header:(\w+)-->/, header('reviews'))
       .replace('<!--@footer-->', footer())
       .replace('<!--@article-->', '<div class="container rv-section"><div class="rv-empty"><h1>Review not found</h1><p>This review may have been moved or unpublished.</p><a class="rv-btn" href="/blog.html">Browse all reviews</a></div></div>');
@@ -258,7 +258,7 @@ function renderReview(html, { siteUrl, post, posts = [] }) {
   <script>window.__REVIEW__ = ${JSON.stringify(safe).replace(/</g, '\\u003c')};</script>`;
   return html
     .replace('<html lang="en">', `<html lang="${lang}">`)
-    .replace('<!--@head-->', head({ siteUrl, path, title: post.seoTitle || `${post.title} | Scorewood`, description: post.metaDescription || post.excerpt || post.title, image: post.image, type: 'article', extra, lang }))
+    .replace('<!--@head-->', head({ siteUrl, path, title: post.seoTitle || `${post.title} | Plain Tool Reviews`, description: post.metaDescription || post.excerpt || post.title, image: post.image, type: 'article', extra, lang }))
     .replace(/<!--@header:(\w+)-->/, header('reviews', lang))
     .replace('<!--@footer-->', footer(lang))
     .replace('<!--@article-->', () => withRelated(Reviews.article(safe), post, posts).replace('<!--@alternatives-->', () => alternativesBlock(safe, posts)));

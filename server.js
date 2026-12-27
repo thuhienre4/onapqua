@@ -15,7 +15,7 @@ const production = process.env.NODE_ENV === 'production';
 // The one public origin used for canonical URLs, Open Graph, sitemap and JSON-LD.
 // A Railway preview domain is never a valid canonical, so it falls back to the real domain.
 const configuredSiteUrl = String(process.env.SITE_URL || '').trim().replace(/\/+$/, '');
-const siteUrl = configuredSiteUrl && !/\.up\.railway\.app$/i.test(configuredSiteUrl) ? configuredSiteUrl : 'https://www.onapqua.com';
+const siteUrl = configuredSiteUrl && !/\.up\.railway\.app$/i.test(configuredSiteUrl) ? configuredSiteUrl : 'https://www.plaintoolreviews.com';
 if (configuredSiteUrl && configuredSiteUrl !== siteUrl) console.warn(`SITE_URL "${configuredSiteUrl}" ignored; using ${siteUrl}. Set SITE_URL=${siteUrl} in Railway.`);
 const dataDir = process.env.DATA_DIR ? path.resolve(process.env.DATA_DIR) : path.join(root, '.data');
 const offersFile = path.join(dataDir, 'offers.json');
@@ -503,7 +503,7 @@ async function extractOfficialMetadata(sourceUrl) {
   let current = await validateOfficialUrl(sourceUrl);
   let response;
   for (let redirect = 0; redirect < 4; redirect += 1) {
-    response = await fetch(current, { redirect: 'manual', signal: AbortSignal.timeout(12_000), headers: { 'User-Agent': 'OnapquaBot/1.0 (+official metadata preview)', Accept: 'text/html,application/xhtml+xml' } });
+    response = await fetch(current, { redirect: 'manual', signal: AbortSignal.timeout(12_000), headers: { 'User-Agent': 'PlainToolReviewsBot/1.0 (+official metadata preview)', Accept: 'text/html,application/xhtml+xml' } });
     if (response.status >= 300 && response.status < 400 && response.headers.get('location')) {
       current = await validateOfficialUrl(new URL(response.headers.get('location'), current).toString());
       continue;
@@ -517,7 +517,7 @@ async function extractOfficialMetadata(sourceUrl) {
       sourceUrl: current.toString(),
       title: `${brand} Review: Features, Offers and Buying Notes`,
       excerpt,
-      content: `${excerpt}\n\nThis Scorewood guide takes an independent look at the official product experience, who it may suit and the important pricing, availability and offer terms to verify directly on the merchant website.`,
+      content: `${excerpt}\n\nThis Plain Tool Reviews guide takes an independent look at the official product experience, who it may suit and the important pricing, availability and offer terms to verify directly on the merchant website.`,
       image: `https://www.google.com/s2/favicons?sz=256&domain=${encodeURIComponent(current.hostname)}`,
       brand,
       category: 'Reviews',
@@ -535,7 +535,7 @@ async function extractOfficialMetadata(sourceUrl) {
   const brand = decodeHtml(metaValue(html, 'og:site_name')) || current.hostname.replace(/^www\./, '');
   const draftTitle = title || `${brand} Review: Features, Offers and Buying Notes`;
   const excerpt = description || `A practical overview of ${brand}, its main features and the details shoppers should review before choosing an offer.`;
-  const content = `${excerpt}\n\nThis Scorewood guide takes an independent look at the official product experience, who it may suit and the important pricing, availability and offer terms to verify directly on the merchant website.`;
+  const content = `${excerpt}\n\nThis Plain Tool Reviews guide takes an independent look at the official product experience, who it may suit and the important pricing, availability and offer terms to verify directly on the merchant website.`;
   return { sourceUrl: current.toString(), title: draftTitle, excerpt, content, image, brand, category: 'Reviews' };
 }
 
@@ -676,7 +676,7 @@ const server = http.createServer(async (req, res) => {
     const canonical = new URL(siteUrl);
     const requestHost = String(req.headers.host || '').toLowerCase().split(':')[0];
     const forwardedProto = String(req.headers['x-forwarded-proto'] || '').split(',')[0].trim();
-    // Every other host (onapqua.com, *.up.railway.app) and plain HTTP 301 to the canonical origin.
+    // Every other host (plaintoolreviews.com, *.up.railway.app) and plain HTTP 301 to the canonical origin.
     // The health check stays reachable on any host for Railway.
     if (production && url.pathname !== '/healthz' && requestHost && (requestHost !== canonical.hostname || forwardedProto === 'http')) {
       res.writeHead(301, { Location: `${canonical.origin}${req.url}`, 'Cache-Control': 'public, max-age=3600' });
@@ -861,7 +861,7 @@ const server = http.createServer(async (req, res) => {
         const csv = type === 'transactions'
           ? tracking.toCsv(tracking.transactions(), ['txId', 'network', 'status', 'merchant', 'product', 'linkId', 'clickId', 'article', 'cta', 'orderValue', 'commission', 'currency', 'convertedAt', 'source'])
           : tracking.toCsv(tracking.clicks(), ['ts', 'id', 'link', 'product', 'merchant', 'network', 'article', 'articleTitle', 'articlePath', 'cta', 'device', 'source', 'medium', 'campaign', 'consent']);
-        return send(res, 200, csv, 'text/csv; charset=utf-8', { 'Content-Disposition': `attachment; filename="onapqua-${type === 'transactions' ? 'transactions' : 'clicks'}.csv"`, 'Cache-Control': 'no-store' });
+        return send(res, 200, csv, 'text/csv; charset=utf-8', { 'Content-Disposition': `attachment; filename="plaintoolreviews-${type === 'transactions' ? 'transactions' : 'clicks'}.csv"`, 'Cache-Control': 'no-store' });
       }
       return json(res, 404, { error: 'Unknown tracking endpoint.' });
     }
@@ -951,7 +951,7 @@ const server = http.createServer(async (req, res) => {
 });
 
 server.listen(port, host, () => {
-  console.log(`Scorewood running at http://${host === '0.0.0.0' ? '127.0.0.1' : host}:${port}`);
+  console.log(`Plain Tool Reviews running at http://${host === '0.0.0.0' ? '127.0.0.1' : host}:${port}`);
   console.log(`Admin: /admin | data: ${dataDir}`);
   if (!adminPassword) console.warn('ADMIN_PASSWORD is not configured; production admin login is disabled.');
 });
