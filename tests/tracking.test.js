@@ -67,6 +67,15 @@ test('click records article, product, CTA position and device', async () => {
   assert.ok(!JSON.stringify(rows).includes('127.0.0.1'), 'no IP address stored');
 });
 
+test('French Indy banner tracks clicks through the affiliate link', async () => {
+  const response = await go('/go/indy/?c=fr_banner', { 'user-agent': `${DESKTOP} fr-banner` });
+  assert.equal(response.status, 302);
+  assert.equal(new URL(response.headers.get('location')).hostname, 'www.indy.fr');
+  const [row] = await (await admin('/api/admin/tracking/logs?limit=1')).json();
+  assert.equal(row.cta, 'fr_banner');
+  assert.equal(row.merchant, 'Indy');
+});
+
 test('rapid duplicate clicks and bots are not counted', async () => {
   const headers = { 'user-agent': `${DESKTOP} dedup` };
   const start = (await report()).overview.clicks;

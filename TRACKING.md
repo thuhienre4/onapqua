@@ -35,7 +35,7 @@ Data lives in `DATA_DIR` (Railway volume `/data`): `links.json`, `clicks.jsonl`,
 
 `review_top`, `final_verdict`, `in_content`, `sticky_mobile`, `comparison_table`,
 `alternatives_table`, `product_card`, `card`, `compare_tool`, `coupon_page`,
-`review_deals`, `unknown`.
+`review_deals`, `fr_banner`, `unknown`.
 
 ### What each click record stores
 

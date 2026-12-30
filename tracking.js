@@ -19,7 +19,7 @@ const CTA_POSITIONS = {
   review_top: 'Review top (verdict box)', final_verdict: 'Final verdict CTA', in_content: 'In-content link',
   sticky_mobile: 'Sticky mobile bar', comparison_table: 'Comparison table', alternatives_table: 'Alternatives table',
   product_card: 'Product card', card: 'Review card', compare_tool: 'Compare tool', coupon_page: 'Coupons page',
-  review_deals: 'Deals box in review', unknown: 'Unknown',
+  review_deals: 'Deals box in review', fr_banner: 'French homepage banner', unknown: 'Unknown',
 };
 const BOT = /bot|crawl|spider|slurp|preview|facebookexternalhit|embedly|headless|lighthouse|monitor|curl|wget|python|axios|node-fetch/i;
 
