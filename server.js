@@ -77,7 +77,7 @@ const langOf = (post) => (post.lang === 'fr' ? 'fr' : 'en');
 // Reviews and coupons taken down on purpose. They are removed from live data on
 // startup and, because they stay in the seed ledgers, never re-imported.
 const retiredPostIds = new Set(['review_topaz_labs']);
-const retiredOfferIds = new Set(['offer_topaz_photo_year', 'offer_topaz_web_image']);
+const retiredOfferIds = new Set(['offer_topaz_photo_year', 'offer_topaz_web_image', 'offer_affiliatewp_bf_pro', 'offer_affiliatewp_bf_growth', 'offer_affiliatewp_bf_personal']);
 
 function removeRetired(file, retiredIds) {
   let items = [];
